@@ -4,6 +4,8 @@
 
 [![Deploy with Clawnify](https://app.clawnify.com/deploy-button.svg)](https://app.clawnify.com/deploy?repo=clawnify/OpenStudio)
 
+Part of the [Clawnify v1 library](https://www.clawnify.com/v1/image-generation?utm_source=github&utm_medium=readme&utm_campaign=OpenStudio): working internal apps you add to your workspace and adapt to your business.
+
 A visual AI image generation studio with a justified gallery and node-based workflow editor. Built with **React + Tailwind CSS + Hono**. An open-source app template provided by [Clawnify](https://clawnify.com).
 
 ## Features
