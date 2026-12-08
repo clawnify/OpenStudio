@@ -5,6 +5,7 @@ import { useWorkflow } from "../../context";
 import { NodeHeader } from "./node-header";
 import { NodeToolbar } from "./node-toolbar";
 import type { ImageInputNodeData } from "../../types";
+import { Button } from "@/components/ui/button";
 
 interface Props { id: string; data: ImageInputNodeData; }
 
@@ -21,12 +22,12 @@ export function ImageInputNode({ id, data }: Props) {
       <NodeToolbar id={id} isInput={data.isInput} onToggleInput={(v) => updateNodeData(id, { isInput: v })} />
       <NodeHeader id={id} label={data.label} icon={Camera} />
       <div className="p-2.5 flex flex-col gap-1.5">
-        <input className="w-full bg-surface-sunken border border-border rounded-sm text-foreground text-xs p-1.5 outline-none focus:border-ring" type="text" placeholder="Paste image URL..." value={data.imageUrl || ""} onChange={(e) => updateNodeData(id, { imageUrl: e.target.value })} />
+        <input className="field nodrag w-full h-7 text-foreground text-[13px] px-2 placeholder:text-faint" type="text" aria-label="Image URL" placeholder="Paste image URL..." value={data.imageUrl || ""} onChange={(e) => updateNodeData(id, { imageUrl: e.target.value })} />
         <div className="border border-dashed border-border-strong rounded-sm p-2 text-center cursor-pointer transition-all min-h-[60px] flex items-center justify-center hover:border-ring hover:bg-surface-sunken" onDrop={(e: DragEvent) => { e.preventDefault(); e.stopPropagation(); const f = e.dataTransfer?.files?.[0]; if (f?.type.startsWith("image/")) uploadFile(f); }} onDragOver={(e: DragEvent) => { e.preventDefault(); e.stopPropagation(); }} onClick={() => fileRef.current?.click()}>
-          {data.imageUrl ? <img className="nodrag block w-full max-h-[160px] object-cover rounded-sm" src={data.imageUrl} alt="Input" draggable={false} /> : <span className="text-[11px] text-faint">Drop image or click to upload</span>}
+          {data.imageUrl ? <img className="nodrag block w-full max-h-[160px] object-cover rounded-sm" src={data.imageUrl} alt="Input" draggable={false} /> : <span className="text-xs text-muted">Drop image or click to upload</span>}
         </div>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) uploadFile(f); }} />
-        {data.imageUrl && <button className="self-start bg-transparent border border-border rounded-sm text-muted text-[11px] px-2 py-0.5 cursor-pointer transition-all hover:border-danger hover:text-danger" onClick={() => updateNodeData(id, { imageUrl: "" })}>Clear</button>}
+        {data.imageUrl && <Button variant="secondary" size="xs" className="nodrag self-start hover:text-danger" onClick={() => updateNodeData(id, { imageUrl: "" })}>Clear</Button>}
       </div>
       <Handle type="source" position={Position.Right} className="!bg-ring" />
     </div>

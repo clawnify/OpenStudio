@@ -6,6 +6,8 @@ import { WorkflowOutputs } from "./workflow-outputs";
 import { Sidebar } from "./sidebar";
 import { Toolbar } from "./toolbar";
 import { ErrorBanner } from "./error-banner";
+import { PageToolbar } from "./page-toolbar";
+import { Button } from "@/components/ui/button";
 
 /**
  * Editor route (/workflows/:id). The URL is the source of truth for which
@@ -32,25 +34,33 @@ export function WorkflowEditor() {
 
   if (!exists) {
     return (
-      <div className="flex-1 flex items-center justify-center">
-        <div className="flex flex-col items-center text-center max-w-sm px-6">
-          <h2 className="text-base font-semibold mb-1 text-foreground">Workflow not found</h2>
-          <p className="text-[13px] text-muted mb-4">It may have been deleted, or the link is out of date.</p>
-          <Link
-            to="/workflows"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-xs font-semibold bg-surface border border-border text-foreground hover:bg-surface-sunken transition-all"
-          >
-            Back to workflows
-          </Link>
+      <>
+        <PageToolbar title="Workflow not found" back={{ label: "Workflows", to: "/workflows" }} />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="flex flex-col items-center text-center max-w-sm px-6">
+            <h2 className="text-[0.9375rem] font-semibold mb-1 text-foreground">Workflow not found</h2>
+            <p className="text-sm text-muted mb-4">It may have been deleted, or the link is out of date.</p>
+            <Button variant="secondary" asChild>
+              <Link to="/workflows">Back to workflows</Link>
+            </Button>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
+  // Loading is the shape of the editor: the palette, the toolbar, two nodes.
   if (activeWorkflow?.id !== wid) {
     return (
-      <div className="flex-1 flex items-center justify-center text-muted text-sm">
-        Loading workflow…
+      <div className="flex flex-1 min-h-0" aria-busy="true" aria-label="Loading workflow">
+        <div className="hidden md:block w-[260px] shrink-0 border-r border-border" />
+        <div className="flex flex-1 flex-col min-w-0">
+          <div className="h-10 shrink-0 border-b border-border" />
+          <div className="relative flex-1 bg-surface-sunken">
+            <div className="absolute left-[18%] top-[30%] h-28 w-56 animate-pulse rounded-md bg-surface shadow-edge" />
+            <div className="absolute left-[52%] top-[42%] h-40 w-56 animate-pulse rounded-md bg-surface shadow-edge" />
+          </div>
+        </div>
       </div>
     );
   }

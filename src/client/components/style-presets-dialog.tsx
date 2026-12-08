@@ -4,6 +4,7 @@ import { useWorkflow } from "../context";
 import type { StylePreset, PresetKind } from "../types";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Tip } from "@/components/ui/tooltip";
 
 interface Props {
   open: boolean;
@@ -101,8 +102,8 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
     }
   }, [draft, saving, saveStylePreset, onSaved]);
 
-  const inputClass = "w-full bg-surface-sunken border border-border rounded-sm text-foreground text-sm p-2 outline-none focus:border-ring";
-  const labelClass = "text-[10px] font-semibold text-muted uppercase tracking-wide";
+  const inputClass = "field w-full text-foreground text-[0.9375rem] px-3 py-1.5 placeholder:text-faint";
+  const labelClass = "text-[13px] font-medium text-muted";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -120,13 +121,13 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
           {/* Saved presets */}
           <div className="flex flex-col gap-1 overflow-y-auto border-b pb-3 sm:border-b-0 sm:pb-0 sm:border-r border-border sm:pr-3">
             <button
-              className="flex items-center gap-1.5 text-xs font-medium text-muted hover:text-foreground border border-dashed border-border rounded-sm px-2 py-1.5 cursor-pointer transition-colors"
+              className="flex h-8 shrink-0 items-center gap-1.5 text-[13px] font-medium text-muted hover:text-foreground border border-dashed border-border rounded-sm px-2 cursor-pointer transition-colors"
               onClick={() => { setDraft(emptyDraft(kind)); setHexInput(""); }}
             >
               <Plus className="size-3.5" /> {isSubject ? "New subject" : "New style"}
             </button>
             {presets.length === 0 && (
-              <p className="text-[11px] text-muted mt-2 leading-relaxed">
+              <p className="text-[13px] text-muted mt-2 leading-relaxed">
                 {isSubject
                   ? "No subjects yet. Create one to keep the same face or product across a whole batch."
                   : "No styles yet. Create one to lock a look across generations."}
@@ -135,22 +136,24 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
             {presets.map((p) => (
               <div
                 key={p.id}
-                className={`group flex items-center gap-2 rounded-sm px-2 py-1.5 cursor-pointer transition-colors ${draft.id === p.id ? "bg-surface-sunken" : "hover:bg-surface-sunken"}`}
+                className={`group flex h-8 shrink-0 items-center gap-2 rounded-sm px-2 cursor-pointer transition-colors ${draft.id === p.id ? "bg-surface-sunken" : "hover:bg-surface-sunken"}`}
                 onClick={() => { setDraft(toDraft(p)); setHexInput(""); }}
               >
                 <Palette className="size-3.5 text-muted shrink-0" />
-                <span className="text-xs text-foreground truncate flex-1">{p.name}</span>
-                <button
-                  className="opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 text-muted hover:text-foreground cursor-pointer transition-opacity"
-                  title={`Delete ${p.name}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    deleteStylePreset(p.id);
-                    if (draft.id === p.id) setDraft(emptyDraft(kind));
-                  }}
-                >
-                  <Trash2 className="size-3.5" />
-                </button>
+                <span className="text-sm text-foreground truncate flex-1">{p.name}</span>
+                <Tip label={`Delete ${p.name}`}>
+                  <button
+                    className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 text-muted hover:text-danger cursor-pointer transition-opacity"
+                    aria-label={`Delete ${p.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteStylePreset(p.id);
+                      if (draft.id === p.id) setDraft(emptyDraft(kind));
+                    }}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </Tip>
               </div>
             ))}
           </div>
@@ -183,12 +186,12 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
               <label className={labelClass}>Palette</label>
               <div className="flex flex-wrap items-center gap-1.5">
                 {draft.palette.map((hex) => (
-                  <span key={hex} className="flex items-center gap-1 border border-border rounded-sm pl-1 pr-1.5 py-0.5">
+                  <span key={hex} className="flex h-6 items-center gap-1 rounded-xs bg-cat-neutral-tint pl-1 pr-1">
                     <span className="size-3.5 rounded-[2px] border border-border-strong" style={{ backgroundColor: hex }} />
-                    <span className="text-[11px] text-muted font-mono">{hex}</span>
+                    <span className="text-xs text-cat-neutral-text font-mono">{hex}</span>
                     <button
                       className="text-muted hover:text-foreground cursor-pointer"
-                      title={`Remove ${hex}`}
+                      aria-label={`Remove ${hex}`}
                       onClick={() => patch({ palette: draft.palette.filter((h) => h !== hex) })}
                     >
                       <X className="size-3" />
@@ -196,7 +199,8 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
                   </span>
                 ))}
                 <input
-                  className="w-24 bg-surface-sunken border border-border rounded-sm text-foreground text-[11px] font-mono px-1.5 py-1 outline-none focus:border-ring"
+                  className="field w-24 h-6 text-foreground text-xs font-mono px-1.5 placeholder:text-faint"
+                  aria-label="Add a colour (hex)"
                   placeholder="#0f172a"
                   value={hexInput}
                   onChange={(e) => setHexInput((e.target as HTMLInputElement).value)}
@@ -210,11 +214,11 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
               <label className={labelClass}>Reference images</label>
               <div className="flex flex-wrap items-center gap-1.5">
                 {draft.reference_images.map((url) => (
-                  <span key={url} className="relative size-14 rounded-sm overflow-hidden border border-border">
+                  <span key={url} className="relative size-14 rounded-sm overflow-hidden ring-1 ring-border">
                     <img src={url} alt="Style reference" className="size-full object-cover" />
                     <button
-                      className="absolute top-0.5 right-0.5 bg-surface/90 border border-border rounded-[2px] text-muted hover:text-foreground cursor-pointer"
-                      title="Remove reference"
+                      className="absolute top-0.5 right-0.5 bg-surface/90 rounded-xs text-muted hover:text-foreground cursor-pointer"
+                      aria-label="Remove reference"
                       onClick={() => patch({ reference_images: draft.reference_images.filter((u) => u !== url) })}
                     >
                       <X className="size-3" />
@@ -227,7 +231,7 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
                   onClick={() => fileRef.current?.click()}
                 >
                   {uploading ? <span className="spinner !w-3.5 !h-3.5" /> : <Upload className="size-3.5" />}
-                  <span className="text-[9px]">Add</span>
+                  <span className="text-xs">Add</span>
                 </button>
                 <input
                   ref={fileRef}
@@ -241,7 +245,7 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
                   }}
                 />
               </div>
-              <p className="text-[10px] text-muted leading-relaxed">
+              <p className="text-xs text-muted leading-relaxed">
                 {isSubject
                   ? "Generate these once, pick the best, and keep them — re-generating the reference is how a character drifts. Sent only to models that accept reference images."
                   : "References anchor the look. They are sent only to models that accept reference images; the rest still get the written direction and palette."}

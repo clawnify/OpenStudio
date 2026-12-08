@@ -21,7 +21,7 @@ export function NodeToolbar({ id, isInput, onToggleInput, canRerun }: Props) {
           disabled={executing}
           data-tooltip="Run only this node (reuses upstream outputs)"
         >
-          <Play size={10} strokeWidth={2.5} />
+          <Play className="size-3" strokeWidth={2.5} />
           <span>Run</span>
         </button>
       )}
@@ -31,7 +31,7 @@ export function NodeToolbar({ id, isInput, onToggleInput, canRerun }: Props) {
           onClick={() => onToggleInput(!isInput)}
           data-tooltip={isInput ? "This node's value can be overridden via API" : "Mark as API input — allows overriding this value when calling the workflow via API"}
         >
-          <LogIn size={10} strokeWidth={2.5} />
+          <LogIn className="size-3" strokeWidth={2.5} />
           <span>Input</span>
         </button>
       )}
@@ -39,8 +39,9 @@ export function NodeToolbar({ id, isInput, onToggleInput, canRerun }: Props) {
         className="node-toolbar__btn node-toolbar__btn--danger"
         onClick={() => deleteNode(id)}
         data-tooltip="Delete node"
+        aria-label="Delete node"
       >
-        <Trash2 size={10} strokeWidth={2.5} />
+        <Trash2 className="size-3" strokeWidth={2.5} />
       </button>
     </div>
   );

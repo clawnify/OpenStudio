@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@clawnify/app':
-        specifier: ^0.4.8
-        version: 0.4.8(@hono/zod-openapi@0.18.4(hono@4.12.12)(zod@3.25.76))(@phosphor-icons/react@2.1.10(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(hono@4.12.12)(react@19.2.5)
+        specifier: ^0.4.17
+        version: 0.4.17(@hono/zod-openapi@0.18.4(hono@4.12.12)(zod@3.25.76))(@phosphor-icons/react@2.1.10(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(hono@4.12.12)(react@19.2.5)
       '@clawnify/db':
-        specifier: ^0.4.3
-        version: 0.4.3
+        specifier: ^0.4.4
+        version: 0.4.4
       '@fontsource-variable/geist':
         specifier: ^5.2.8
         version: 5.2.8
@@ -239,8 +239,8 @@ packages:
     resolution: {integrity: sha512-LwdZHpScM4Qz8Xw2iKSzS+cfglZzJGvofQICy7W7v4caru4EaAmyUuO6BGrbyQ2mYV11W0U8j5mBhd14dd3B0A==}
     engines: {node: '>=6.9.0'}
 
-  '@clawnify/app@0.4.8':
-    resolution: {integrity: sha512-kDeP5J67x6BkTcdFPKgmr3bHuTKyhny2XXkrnyhlHXb4+nVNSYDgNWyeam/Pwkx6wnryvZ3nkv/VAlCDL0bZiA==}
+  '@clawnify/app@0.4.17':
+    resolution: {integrity: sha512-ognxA74nnbcK1HZYsvSgW/0YSxjEF9rZ0sbYhqIOdF4eY+h9xIK18YL/FDhzEGOkPQ7P1Ic+BpiOuBgSA/kOHg==}
     peerDependencies:
       '@hono/zod-openapi': '>=0.18 <1'
       '@phosphor-icons/react': '>=2'
@@ -252,11 +252,11 @@ packages:
       react:
         optional: true
 
-  '@clawnify/db@0.4.3':
-    resolution: {integrity: sha512-7CqhOilLT3xjyKwO1+B4hfo/Cy2jpkLfpmgXaiQUpKLmvyPYtqOf+3w+QQyGo0QWy5QzjN60HCX0COjk055ldg==}
+  '@clawnify/db@0.4.4':
+    resolution: {integrity: sha512-pzR468adI8bBpIBKAiv7gpTXLaVVpKCkh7HZZdtr4yNnpBvpB1VWGJIydNKGL9kjyW8l/CkvaTnCafsM6/T2Sw==}
 
-  '@clawnify/routes@0.3.0':
-    resolution: {integrity: sha512-ALKVoN1ui9KXSSoybSKumEiJ7fTAe793y2HwCPGEkvXlgV29yAGXad8qVOeGYzrKe6KACJ8twFA4uheQrJSmqA==}
+  '@clawnify/routes@0.3.1':
+    resolution: {integrity: sha512-Q4hhC7UY+nE1x7z9WIniT9s0bdCfeHddnhKN4J83J62RSnDZA8cS9fRI7v4RNTm+glJsTAiBTmPcb4+O8z4Baw==}
     peerDependencies:
       '@hono/zod-openapi': '>=0.18 <1'
       hono: '*'
@@ -3816,10 +3816,10 @@ snapshots:
       '@babel/helper-string-parser': 7.27.1
       '@babel/helper-validator-identifier': 7.28.5
 
-  '@clawnify/app@0.4.8(@hono/zod-openapi@0.18.4(hono@4.12.12)(zod@3.25.76))(@phosphor-icons/react@2.1.10(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(hono@4.12.12)(react@19.2.5)':
+  '@clawnify/app@0.4.17(@hono/zod-openapi@0.18.4(hono@4.12.12)(zod@3.25.76))(@phosphor-icons/react@2.1.10(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(hono@4.12.12)(react@19.2.5)':
     dependencies:
-      '@clawnify/db': 0.4.3
-      '@clawnify/routes': 0.3.0(@hono/zod-openapi@0.18.4(hono@4.12.12)(zod@3.25.76))(hono@4.12.12)
+      '@clawnify/db': 0.4.4
+      '@clawnify/routes': 0.3.1(@hono/zod-openapi@0.18.4(hono@4.12.12)(zod@3.25.76))(hono@4.12.12)
       '@hono/zod-openapi': 0.18.4(hono@4.12.12)(zod@3.25.76)
       hono: 4.12.12
     optionalDependencies:
@@ -3856,7 +3856,7 @@ snapshots:
       - sql.js
       - sqlite3
 
-  '@clawnify/db@0.4.3':
+  '@clawnify/db@0.4.4':
     dependencies:
       drizzle-orm: 0.45.2
     transitivePeerDependencies:
@@ -3890,7 +3890,7 @@ snapshots:
       - sql.js
       - sqlite3
 
-  '@clawnify/routes@0.3.0(@hono/zod-openapi@0.18.4(hono@4.12.12)(zod@3.25.76))(hono@4.12.12)':
+  '@clawnify/routes@0.3.1(@hono/zod-openapi@0.18.4(hono@4.12.12)(zod@3.25.76))(hono@4.12.12)':
     dependencies:
       '@hono/zod-openapi': 0.18.4(hono@4.12.12)(zod@3.25.76)
       hono: 4.12.12

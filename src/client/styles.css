@@ -2,152 +2,259 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Clawnify Apps design system tokens (DESIGN.md → Colors, Elevation).
+   Semantic colours are CSS variables that swap under prefers-color-scheme;
+   @theme maps them to Tailwind utilities (bg-surface, text-muted, shadow-edge,
+   …) so the whole app restyles from this one file. Coral is the studio's
+   accent: the sidebar mark and small identity touches, never a button. The
+   one action per screen is ink. */
 
-/* ─────────────────────────────────────────────────────────────────────
-   Clawnify Apps design system — single source of truth.
-   Tokens follow DESIGN.md (coral primary, neutral surfaces, one blue for
-   focus/links, muted status). Every shadcn primitive reads these same
-   tokens, so rebranding means editing hexes here and nowhere else.
-   Dark mode flips the same variables via .dark + prefers-color-scheme.
-   ──────────────────────────────────────────────────────────────────── */
-@theme {
-  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
-  /* Surfaces */
-  --color-background: #f8f9fa; /* app canvas / page */
-  --color-surface: #ffffff; /* cards, panels, nodes, popovers */
-  --color-surface-sunken: #f1f5f9; /* headers, hovers, chips, wells */
+/* Category families are composed at runtime, so keep them emitted. */
+@source inline("{bg,text}-cat-{0,1,2,3,4,5,6,7,8,9,neutral}-{tint,text,solid}");
 
-  /* Text */
-  --color-foreground: #1a202c; /* ink — primary text + data */
-  --color-muted: #475569; /* secondary text, labels, eyebrows */
-  --color-faint: #94a3b8; /* placeholders, disabled, decorative */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--sunken);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-rule: var(--rule);
+  --color-ring: var(--ring);
+  --color-ring-halo: var(--ring-halo);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-on-primary: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-accent-text: var(--accent-text);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-success-solid: var(--success-solid);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-warning-solid: var(--warning-solid);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-danger-solid: var(--danger-solid);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
+  --color-info-solid: var(--info-solid);
+  --color-cat-0-tint: var(--cat-0-tint);
+  --color-cat-0-text: var(--cat-0-text);
+  --color-cat-0-solid: var(--cat-0-solid);
+  --color-cat-1-tint: var(--cat-1-tint);
+  --color-cat-1-text: var(--cat-1-text);
+  --color-cat-1-solid: var(--cat-1-solid);
+  --color-cat-2-tint: var(--cat-2-tint);
+  --color-cat-2-text: var(--cat-2-text);
+  --color-cat-2-solid: var(--cat-2-solid);
+  --color-cat-3-tint: var(--cat-3-tint);
+  --color-cat-3-text: var(--cat-3-text);
+  --color-cat-3-solid: var(--cat-3-solid);
+  --color-cat-4-tint: var(--cat-4-tint);
+  --color-cat-4-text: var(--cat-4-text);
+  --color-cat-4-solid: var(--cat-4-solid);
+  --color-cat-5-tint: var(--cat-5-tint);
+  --color-cat-5-text: var(--cat-5-text);
+  --color-cat-5-solid: var(--cat-5-solid);
+  --color-cat-6-tint: var(--cat-6-tint);
+  --color-cat-6-text: var(--cat-6-text);
+  --color-cat-6-solid: var(--cat-6-solid);
+  --color-cat-7-tint: var(--cat-7-tint);
+  --color-cat-7-text: var(--cat-7-text);
+  --color-cat-7-solid: var(--cat-7-solid);
+  --color-cat-8-tint: var(--cat-8-tint);
+  --color-cat-8-text: var(--cat-8-text);
+  --color-cat-8-solid: var(--cat-8-solid);
+  --color-cat-9-tint: var(--cat-9-tint);
+  --color-cat-9-text: var(--cat-9-text);
+  --color-cat-9-solid: var(--cat-9-solid);
+  --color-cat-neutral-tint: var(--cat-neutral-tint);
+  --color-cat-neutral-text: var(--cat-neutral-text);
+  --color-cat-neutral-solid: var(--cat-neutral-solid);
 
-  /* Lines */
-  --color-border: #e2e8f0; /* hairlines, outlines, dividers */
-  --color-border-strong: #cbd5e1; /* graph edges, stronger dividers */
-  --color-ring: #2563eb; /* focus ring — the only chrome blue */
-  --color-link: #2563eb; /* inline links (same blue) */
+  /* shadcn primitive names, mapped onto the same palette (Button, Dialog). */
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-secondary: var(--sunken);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted);
+  --color-destructive: var(--danger);
+  --color-input: var(--border);
 
-  /* Brand action — one coral CTA per screen */
-  --color-primary: #dd5164;
-  --color-primary-hover: #c53a4e; /* darkens on hover, never lightens */
-  --color-on-primary: #ffffff;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
 
-  /* Status (muted, never pure-saturated) */
-  --color-success: #047857;
-  --color-success-tint: #ecfdf5;
-  --color-warning: #b45309;
-  --color-warning-tint: #fffbeb;
-  --color-danger: #b91c1c;
-  --color-danger-hover: #991b1b;
-  --color-danger-tint: #fef2f2;
+  /* One radius scale: controls 8px, cards, nodes and popovers 12px, dialogs 16px. */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
 
-  /* shadcn primitive aliases → same palette (Button/Dialog inherit) */
-  --color-card: var(--color-surface);
-  --color-card-foreground: var(--color-foreground);
-  --color-popover: var(--color-surface);
-  --color-popover-foreground: var(--color-foreground);
-  --color-primary-foreground: var(--color-on-primary);
-  --color-secondary: var(--color-surface-sunken);
-  --color-secondary-foreground: var(--color-foreground);
-  --color-muted-foreground: var(--color-muted);
-  --color-accent: var(--color-surface-sunken);
-  --color-accent-foreground: var(--color-foreground);
-  --color-destructive: var(--color-danger);
-  --color-input: var(--color-border);
-
-  --radius-sm: 6px; /* buttons, inputs, chips */
-  --radius-md: 8px; /* cards, popovers, panels */
-  --radius-lg: 12px; /* modals, large containers */
+  /* Edges are shadows, never painted borders (DESIGN.md → Elevation). */
+  --shadow-edge: var(--edge-rest);
+  --shadow-raised: var(--edge-raised);
+  --shadow-float: var(--edge-float);
+  --shadow-solid: var(--edge-solid);
 }
 
-/* Dark palette — GitHub-dim, not pure black. Flips the variables the
-   utilities already reference; both modes come free from the tokens. */
-@layer base {
-  .dark {
-    --color-background: #0d1117;
-    --color-surface: #161b22;
-    --color-surface-sunken: #1c2128;
-    --color-foreground: #e6edf3;
-    --color-muted: #9ba7b3;
-    --color-faint: #6e7681;
-    --color-border: #30363d;
-    --color-border-strong: #444c56;
-    --color-ring: #4493f8;
-    --color-link: #4493f8;
-    --color-primary: #dd5164;
-    --color-primary-hover: #c53a4e;
-    --color-success: #3fb950;
-    --color-success-tint: #12261e;
-    --color-warning: #d29922;
-    --color-warning-tint: #2a2210;
-    --color-danger: #f85149;
-    --color-danger-hover: #ff6a60;
-    --color-danger-tint: #2d1518;
-  }
+/* ── Light: white surfaces, a warm sunken sidebar, ink action ─────────── */
+:root {
+  --background: oklch(1 0 0);
+  --surface: oklch(1 0 0);
+  --sunken: oklch(0.975 0.002 85);
+  --foreground: oklch(0.22 0.002 85);
+  --muted: oklch(0.5 0.005 85);           /* secondary text, AA on sunken */
+  --faint: oklch(0.68 0.007 85);          /* placeholders and quiet glyphs */
+  --border: oklch(0.915 0.007 85);
+  --border-strong: oklch(0.83 0.007 85);  /* graph edges and node handles on the canvas */
+  --rule: oklch(0.958 0 0);               /* table row rules, a step lighter */
+  --primary: oklch(0.22 0.002 85);        /* the one action per screen: ink */
+  --primary-hover: oklch(0.3 0.003 85);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.22 0.002 85);           /* focus and selection are ink, never the app's hue */
+  --ring-halo: oklch(0.94 0.006 85);
+  --accent: oklch(0.6 0.204 15.7056);     /* the app's hue (coral) */
+  --accent-tint: oklch(0.955 0.013 15.7056);
+  --accent-text: oklch(0.44 0.123 15.7056);
+  --success: oklch(0.44 0.081 152);
+  --success-tint: oklch(0.955 0.044 152);
+  --success-solid: oklch(0.6 0.134 152);
+  --warning: oklch(0.44 0.064 78);
+  --warning-tint: oklch(0.955 0.023 78);
+  --warning-solid: oklch(0.6 0.106 78);
+  --danger: oklch(0.44 0.125 25);
+  --danger-tint: oklch(0.955 0.013 25);
+  --danger-solid: oklch(0.6 0.207 25);
+  --info: oklch(0.44 0.211 265);
+  --info-tint: oklch(0.955 0.013 265);
+  --info-solid: oklch(0.6 0.184 265);
+  --cat-0-tint: oklch(0.955 0.013 265); --cat-0-text: oklch(0.44 0.211 265); --cat-0-solid: oklch(0.6 0.184 265);
+  --cat-1-tint: oklch(0.955 0.015 301); --cat-1-text: oklch(0.44 0.164 301); --cat-1-solid: oklch(0.6 0.222 301);
+  --cat-2-tint: oklch(0.955 0.019 337); --cat-2-text: oklch(0.44 0.136 337); --cat-2-solid: oklch(0.6 0.225 337);
+  --cat-3-tint: oklch(0.955 0.014 13); --cat-3-text: oklch(0.44 0.123 13); --cat-3-solid: oklch(0.6 0.204 13);
+  --cat-4-tint: oklch(0.955 0.015 49); --cat-4-text: oklch(0.44 0.083 49); --cat-4-solid: oklch(0.6 0.137 49);
+  --cat-5-tint: oklch(0.955 0.029 85); --cat-5-text: oklch(0.44 0.063 85); --cat-5-solid: oklch(0.6 0.105 85);
+  --cat-6-tint: oklch(0.955 0.086 121); --cat-6-text: oklch(0.44 0.074 121); --cat-6-solid: oklch(0.6 0.122 121);
+  --cat-7-tint: oklch(0.955 0.042 157); --cat-7-text: oklch(0.44 0.073 157); --cat-7-solid: oklch(0.6 0.121 157);
+  --cat-8-tint: oklch(0.955 0.040 193); --cat-8-text: oklch(0.44 0.053 193); --cat-8-solid: oklch(0.6 0.087 193);
+  --cat-9-tint: oklch(0.955 0.016 229); --cat-9-text: oklch(0.44 0.061 229); --cat-9-solid: oklch(0.6 0.101 229);
+  --cat-neutral-tint: oklch(0.935 0.008 85); --cat-neutral-text: oklch(0.5 0.005 85); --cat-neutral-solid: oklch(0.68 0.007 85);
+  --edge-rest: inset 0 0 0 1px oklch(0.915 0.007 85);
+  --edge-raised: 0 0 2px rgba(28, 40, 64, 0.18), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --edge-float: 0 0 0 1px rgba(28, 40, 64, 0.04), 0 4px 8px -4px rgba(28, 40, 64, 0.12), 0 4px 12px -2px rgba(24, 41, 75, 0.16);
+  --edge-solid: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(20, 20, 20, 0.12);
+}
 
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light) {
-      --color-background: #0d1117;
-      --color-surface: #161b22;
-      --color-surface-sunken: #1c2128;
-      --color-foreground: #e6edf3;
-      --color-muted: #9ba7b3;
-      --color-faint: #6e7681;
-      --color-border: #30363d;
-      --color-border-strong: #444c56;
-      --color-ring: #4493f8;
-      --color-link: #4493f8;
-      --color-primary: #dd5164;
-      --color-primary-hover: #c53a4e;
-      --color-success: #3fb950;
-      --color-success-tint: #12261e;
-      --color-warning: #d29922;
-      --color-warning-tint: #2a2210;
-      --color-danger: #f85149;
-      --color-danger-hover: #ff6a60;
-      --color-danger-tint: #2d1518;
+/* ── Dark: same hues, re-tuned; the ring carries every level ──────────── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.17 0.002 85);
+    --surface: oklch(0.2 0.002 85);
+    --sunken: oklch(0.2 0.002 85);
+    --foreground: oklch(0.95 0.002 85);
+    --muted: oklch(0.8 0.007 85);
+    --faint: oklch(0.6 0.006 85);
+    --border: oklch(0.3 0.003 85);
+    --border-strong: oklch(0.42 0.004 85);
+    --rule: oklch(0.25 0.003 85);
+    --primary: oklch(0.95 0.002 85);
+    --primary-hover: oklch(0.85 0.003 85);
+    --primary-foreground: oklch(0.17 0.002 85);
+    --ring: oklch(0.95 0.002 85);
+    --ring-halo: oklch(0.3 0.003 85);
+    --accent: oklch(0.62 0.198 15.7056);
+    --accent-tint: oklch(0.27 0.049 15.7056);
+    --accent-text: oklch(0.82 0.056 15.7056);
+    --success: oklch(0.82 0.119 152);
+    --success-tint: oklch(0.27 0.032 152);
+    --success-solid: oklch(0.62 0.130 152);
+    --warning: oklch(0.82 0.093 78);
+    --warning-tint: oklch(0.27 0.025 78);
+    --warning-solid: oklch(0.62 0.103 78);
+    --danger: oklch(0.82 0.055 25);
+    --danger-tint: oklch(0.27 0.049 25);
+    --danger-solid: oklch(0.62 0.201 25);
+    --info: oklch(0.82 0.049 265);
+    --info-tint: oklch(0.27 0.083 265);
+    --info-solid: oklch(0.62 0.163 265);
+    --cat-0-tint: oklch(0.27 0.083 265); --cat-0-text: oklch(0.82 0.049 265); --cat-0-solid: oklch(0.62 0.163 265);
+    --cat-1-tint: oklch(0.27 0.065 301); --cat-1-text: oklch(0.82 0.059 301); --cat-1-solid: oklch(0.62 0.197 301);
+    --cat-2-tint: oklch(0.27 0.054 337); --cat-2-text: oklch(0.82 0.079 337); --cat-2-solid: oklch(0.62 0.218 337);
+    --cat-3-tint: oklch(0.27 0.049 13); --cat-3-text: oklch(0.82 0.056 13); --cat-3-solid: oklch(0.62 0.198 13);
+    --cat-4-tint: oklch(0.27 0.033 49); --cat-4-text: oklch(0.82 0.061 49); --cat-4-solid: oklch(0.62 0.133 49);
+    --cat-5-tint: oklch(0.27 0.025 85); --cat-5-text: oklch(0.82 0.092 85); --cat-5-solid: oklch(0.62 0.102 85);
+    --cat-6-tint: oklch(0.27 0.029 121); --cat-6-text: oklch(0.82 0.108 121); --cat-6-solid: oklch(0.62 0.119 121);
+    --cat-7-tint: oklch(0.27 0.029 157); --cat-7-text: oklch(0.82 0.107 157); --cat-7-solid: oklch(0.62 0.118 157);
+    --cat-8-tint: oklch(0.27 0.021 193); --cat-8-text: oklch(0.82 0.077 193); --cat-8-solid: oklch(0.62 0.085 193);
+    --cat-9-tint: oklch(0.27 0.024 229); --cat-9-text: oklch(0.82 0.063 229); --cat-9-solid: oklch(0.62 0.098 229);
+    --cat-neutral-tint: oklch(0.29 0.005 85); --cat-neutral-text: oklch(0.8 0.007 85); --cat-neutral-solid: oklch(0.6 0.006 85);
+    --edge-rest: inset 0 0 0 1px oklch(0.3 0.003 85);
+    --edge-raised: inset 0 0 0 1px oklch(0.3 0.003 85);
+    --edge-float: inset 0 0 0 1px oklch(0.3 0.003 85);
+    --edge-solid: none;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    /* Quiet scrollbars: a thin thumb in the border tone on no track. */
+    scrollbar-color: var(--border) transparent;
+    scrollbar-width: thin;
+  }
+  html,
+  body,
+  #app {
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* iOS zooms the page when a field under 16px takes focus, and inside the
+     homepage frame that zooms the host page too. Phones get 16px fields. */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea,
+    [contenteditable="true"] {
+      font-size: 16px !important;
     }
   }
 }
 
-/* ── Base ──────────────────────────────────────────────────────────── */
-html,
-body,
-#app {
-  @apply h-dvh w-full overflow-hidden;
+/* Tabular figures for every number (DESIGN.md → Engineered numbers). */
+.tnum {
+  font-variant-numeric: tabular-nums;
 }
 
-body {
-  @apply bg-background text-foreground text-[13px] antialiased;
-  font-family: var(--font-sans);
+/* Fields: an inset ring at rest; focus adds the ink ring and its halo, so
+   nothing shifts by a pixel. Shared by the node, dialog and library fields. */
+.field {
+  background: var(--surface);
+  box-shadow: var(--edge-rest);
+  border-radius: var(--radius-sm);
+  outline: none;
 }
-
-/* iOS zooms the page when a field under 16px takes focus, and inside the
-   homepage frame that zooms the host page too. Phones get 16px fields. */
-@media (max-width: 767px) {
-  input,
-  select,
-  textarea,
-  [contenteditable="true"] {
-    font-size: 16px !important;
-  }
-}
-
-/* ── Scrollbar ─────────────────────────────────────────────────────── */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  @apply bg-border-strong rounded-sm;
-}
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted;
+.field:focus,
+.field:focus-within {
+  box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 3px var(--ring-halo);
 }
 
 /* ── Spinner ───────────────────────────────────────────────────────── */
@@ -162,49 +269,51 @@ body {
   }
 }
 
-/* ── React Flow Overrides ──────────────────────────────────────────── */
+/* ── React Flow: the canvas is a document surface ────────────────────
+   The graph sits on the sunken tone so the white nodes read as cards. */
 .react-flow {
-  background: var(--color-background) !important;
+  background: var(--sunken) !important;
 }
 .react-flow__background {
-  background: var(--color-background) !important;
+  background: var(--sunken) !important;
 }
-.react-flow__background pattern line {
-  stroke: var(--color-border) !important;
+.react-flow__background pattern circle {
+  fill: var(--border-strong) !important;
 }
 .react-flow__controls {
-  @apply !rounded-md overflow-hidden !border !border-border;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
+  @apply !rounded-sm overflow-hidden;
+  box-shadow: var(--edge-float) !important;
 }
 .react-flow__controls-button {
-  background: var(--color-surface) !important;
-  border-color: var(--color-border) !important;
-  fill: var(--color-muted) !important;
-  color: var(--color-muted) !important;
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  fill: var(--muted) !important;
+  color: var(--muted) !important;
 }
 .react-flow__controls-button:hover {
-  background: var(--color-surface-sunken) !important;
+  background: var(--sunken) !important;
 }
 .react-flow__minimap {
-  @apply !rounded-md !border !border-border overflow-hidden;
+  @apply !rounded-md overflow-hidden;
+  box-shadow: var(--edge-rest);
 }
 .react-flow__edge-path {
-  stroke: var(--color-border-strong) !important;
+  stroke: var(--border-strong) !important;
   stroke-width: 2 !important;
   transition:
     stroke 120ms,
     stroke-width 120ms;
 }
 .react-flow__connection-line {
-  stroke: var(--color-border-strong) !important;
+  stroke: var(--border-strong) !important;
   stroke-width: 2 !important;
 }
 .react-flow__handle {
   @apply !w-2.5 !h-2.5 !border-2 transition-all;
-  border-color: var(--color-surface) !important;
+  border-color: var(--surface) !important;
 }
 .react-flow__handle:hover {
-  border-color: var(--color-ring) !important;
+  border-color: var(--ring) !important;
 }
 /* A 10px handle is too small to hit with a finger. */
 @media (pointer: coarse) {
@@ -213,15 +322,22 @@ body {
   }
 }
 
-/* Selected node: highlight touching edges + enlarge feeding handles in the
-   focus blue (a selection cue, not decoration). No colored glow. */
+.react-flow__attribution {
+  background: transparent !important;
+}
+.react-flow__attribution a {
+  font-size: 0.75rem;
+  color: var(--muted) !important;
+}
+
+/* Selected node: the edges touching it and the handles feeding it turn ink
+   (a selection cue, not decoration). No coloured glow. */
 .flow-edge-touching-selection .react-flow__edge-path {
-  stroke: var(--color-ring) !important;
+  stroke: var(--ring) !important;
 }
 .flow-node-feeding-selection .react-flow__handle-right,
 .flow-node-feeding-selection .react-flow__handle.source {
   @apply !w-4 !h-4 !border-[3px];
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-ring) 30%, transparent);
 }
 
 /* ── React Flow node wrapper reset (remove default bg/border) ─────── */
@@ -233,28 +349,31 @@ body {
   box-shadow: none !important;
 }
 
-/* ── Flow Node base ────────────────────────────────────────────────── */
-/* Nearly flat: surface card on the canvas, hierarchy from border + tone,
-   no resting shadow (DESIGN: resting cards get a border only). */
+/* ── Flow node ─────────────────────────────────────────────────────── */
+/* A node is content: a white card with an inset ring on the canvas. Its
+   status changes the ring's colour, never adds a glow. */
 .flow-node {
-  @apply min-w-[220px] max-w-[280px] bg-surface border border-border rounded-md text-xs;
+  @apply min-w-[220px] max-w-[280px] bg-surface rounded-md text-[13px];
+  box-shadow: var(--edge-rest);
 }
 .flow-node > :first-child {
   @apply rounded-t-md overflow-hidden;
 }
 .flow-node:hover {
-  @apply border-border-strong;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.react-flow__node.selected .flow-node {
+  box-shadow: inset 0 0 0 1px var(--ring);
 }
 
-/* Node status: convey with border tone, never a glow. */
 .generate-node.status-running {
-  @apply border-ring;
+  box-shadow: inset 0 0 0 1.5px var(--info-solid);
 }
 .generate-node.status-success {
-  @apply border-success;
+  box-shadow: inset 0 0 0 1.5px var(--success-solid);
 }
 .generate-node.status-error {
-  @apply border-danger;
+  box-shadow: inset 0 0 0 1.5px var(--danger-solid);
 }
 
 /* ── Prompt editor ─────────────────────────────────────────────────── */
@@ -263,22 +382,25 @@ body {
   @apply text-faint pointer-events-none;
 }
 
-/* {{nodeId}} references render as quiet chips (facts, not signals). */
+/* {{nodeId}} references render as grey chips (facts, not signals). */
 .prompt-pill {
-  @apply inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-surface-sunken text-muted border border-border align-baseline;
+  @apply inline-flex items-center gap-0.5 h-5 px-1.5 rounded-xs text-xs font-medium align-baseline;
+  background: var(--cat-neutral-tint);
+  color: var(--cat-neutral-text);
   user-select: all;
 }
 
 .prompt-pill--detached {
-  @apply bg-surface-sunken text-faint border-transparent;
+  @apply text-faint;
+  background: var(--sunken);
 }
 
 /* ── Node floating toolbar ─────────────────────────────────────────── */
 .node-toolbar {
-  @apply absolute left-1/2 flex items-center gap-0.5 bg-surface border border-border rounded-md px-1.5 py-0.5 opacity-0 pointer-events-none transition-opacity;
+  @apply absolute left-1/2 flex items-center gap-0.5 bg-surface rounded-sm p-0.5 opacity-0 pointer-events-none transition-opacity;
   transform: translate(-50%, 0);
   top: -36px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--edge-float);
   z-index: 10;
 }
 .react-flow__node.selected .node-toolbar {
@@ -286,7 +408,7 @@ body {
 }
 
 .node-toolbar__btn {
-  @apply flex items-center gap-1 px-1.5 py-1 bg-transparent border-none rounded-sm text-[10px] font-medium text-muted cursor-pointer transition-colors whitespace-nowrap;
+  @apply flex items-center gap-1 h-6 px-1.5 bg-transparent border-none rounded-[0.375rem] text-xs font-medium text-muted cursor-pointer transition-colors whitespace-nowrap;
 }
 .node-toolbar__btn:hover {
   @apply bg-surface-sunken text-foreground;
@@ -301,12 +423,13 @@ body {
   @apply bg-danger-tint text-danger;
 }
 
+/* The tooltip: ink, 12px, below the button. */
 .node-toolbar__btn[data-tooltip] {
   position: relative;
 }
 .node-toolbar__btn[data-tooltip]::after {
   content: attr(data-tooltip);
-  @apply absolute left-1/2 pointer-events-none text-[10px] font-normal normal-case tracking-normal text-surface bg-foreground rounded-sm px-2 py-1 opacity-0 transition-opacity whitespace-nowrap;
+  @apply absolute left-1/2 pointer-events-none text-xs font-normal normal-case tracking-normal text-primary-foreground bg-primary rounded-xs px-2 py-1 opacity-0 transition-opacity whitespace-nowrap;
   transform: translateX(-50%);
   top: calc(100% + 6px);
   max-width: 220px;
@@ -318,10 +441,107 @@ body {
   @apply opacity-100;
 }
 
-/* Agent mode: reveal hover-only affordances. */
+/* Room under a node's text for the Refine / Expand buttons that sit on it. */
+:root { --node-text-pad: 2.25rem; }
+
+/* Agent / touch mode (?agent sets data-agent on <html>): 40px targets, and
+   hover-only affordances stay visible. */
+[data-agent] { --node-text-pad: 3.25rem; }
+[data-agent] button,
+[data-agent] input:not([type="checkbox"], [type="radio"], [type="range"]),
+[data-agent] select,
+[data-agent] a[role="button"] {
+  min-height: 2.5rem;
+}
 [data-agent] .node-toolbar {
   @apply opacity-100 pointer-events-auto;
 }
 [data-agent] .node-hover-action {
   @apply !opacity-100;
+}
+
+/* ── The standalone sidebar (SDK <AppNav>) brought to the shell spec ──────
+   @clawnify/app injects its own <style> inside <aside class="cn-nav"> and
+   paints the active row and brand in --primary, which is ink here. These
+   rules are written at `aside.cn-nav …` specificity so they win over the
+   injected sheet. Geometry lives in the min-width block: below 768px the SDK
+   draws a horizontal strip and must be left to it. */
+aside.cn-nav {
+  background: var(--sunken);
+  color: var(--foreground);
+}
+aside.cn-nav .cn-nav-brand {
+  height: 2.5rem;                       /* = the page toolbar, so the rule runs across */
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+aside.cn-nav a.cn-nav-brand:hover { background: rgba(0, 0, 0, 0.03); }
+aside.cn-nav .cn-nav-brand > svg { color: var(--accent); }
+aside.cn-nav .cn-nav-eyebrow {
+  margin: 0 0 0.125rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+aside.cn-nav .cn-nav-item {
+  height: 1.75rem;                      /* 28px rows */
+  padding: 0 1rem 0 0.5rem;
+  gap: 0.375rem;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+aside.cn-nav .cn-nav-item:hover { background: rgba(0, 0, 0, 0.03); }
+aside.cn-nav .cn-nav-item[data-active] {
+  background: rgba(0, 0, 0, 0.04);      /* neutral, not the accent */
+  color: var(--foreground);
+  font-weight: 500;
+}
+aside.cn-nav .cn-nav-item:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+aside.cn-nav .cn-nav-count,
+aside.cn-nav .cn-nav-item[data-active] .cn-nav-count { font-size: 0.75rem; color: var(--muted); }
+@media (prefers-color-scheme: dark) {
+  aside.cn-nav a.cn-nav-brand:hover,
+  aside.cn-nav .cn-nav-item:hover { background: rgba(255, 255, 255, 0.04); }
+  aside.cn-nav .cn-nav-item[data-active] { background: rgba(255, 255, 255, 0.06); }
+}
+
+/* Phones: the SDK's strip hides the brand row, which is the only way to the
+   home screen (Generate). Show it as the strip's first item instead. */
+@media (max-width: 767px) {
+  aside.cn-nav .cn-nav-brand {
+    display: flex;
+    flex-shrink: 0;
+    height: 1.75rem;
+    margin: 0.5rem 0 0.5rem 0.75rem;
+    padding: 0 0.625rem;
+    gap: 0.375rem;
+    border-bottom: 0;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+  aside.cn-nav a.cn-nav-brand[data-active] { background: rgba(0, 0, 0, 0.04); }
+  aside.cn-nav .cn-nav-groups { padding-left: 0.25rem; scrollbar-width: none; }
+}
+@media (max-width: 767px) and (prefers-color-scheme: dark) {
+  aside.cn-nav a.cn-nav-brand[data-active] { background: rgba(255, 255, 255, 0.06); }
+}
+
+@media (min-width: 768px) {
+  aside.cn-nav {
+    width: 17.1875rem;                  /* 275px, the sidebar-width token */
+    border-right: 1px solid var(--border);
+  }
+  aside.cn-nav .cn-nav-groups { padding: 0.5rem; }
+  aside.cn-nav .cn-nav-group + .cn-nav-group { margin-top: 0.75rem; }
+  aside.cn-nav .cn-nav-item { margin: 0; }
+  aside.cn-nav .cn-nav-footer { padding: 0.5rem; border-top: 1px solid var(--border); }
 }

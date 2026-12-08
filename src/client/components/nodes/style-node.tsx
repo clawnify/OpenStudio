@@ -5,6 +5,7 @@ import { useWorkflow } from "../../context";
 import { NodeHeader } from "./node-header";
 import { NodeToolbar } from "./node-toolbar";
 import { StylePresetsDialog } from "../style-presets-dialog";
+import { Button } from "@/components/ui/button";
 import type { StyleNodeData } from "../../types";
 
 interface Props { id: string; data: StyleNodeData; }
@@ -18,8 +19,8 @@ export function StyleNode({ id, data }: Props) {
   const { updateNodeData, stylePresets } = useWorkflow();
   const [managing, setManaging] = useState(false);
 
-  const selectClass = "w-full bg-surface-sunken border border-border rounded-sm text-foreground text-xs py-1 px-2 outline-none cursor-pointer appearance-none focus:border-ring";
-  const labelClass = "text-[10px] font-semibold text-muted uppercase tracking-wide";
+  const selectClass = "field nodrag w-full h-7 text-foreground text-[13px] px-2 cursor-pointer appearance-none";
+  const labelClass = "text-xs font-medium text-muted";
 
   const styles = stylePresets.filter((p) => p.kind === "style");
   const preset = styles.find((p) => p.id === data.presetId);
@@ -51,27 +52,24 @@ export function StyleNode({ id, data }: Props) {
             {preset.reference_images.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {preset.reference_images.slice(0, 4).map((url) => (
-                  <img key={url} src={url} alt="Style reference" className="size-8 rounded-sm object-cover border border-border" />
+                  <img key={url} src={url} alt="Style reference" className="size-8 rounded-xs object-cover ring-1 ring-border" />
                 ))}
               </div>
             )}
             {preset.instruction && (
-              <p className="text-[10px] text-muted leading-relaxed line-clamp-3">{preset.instruction}</p>
+              <p className="text-xs text-muted leading-relaxed line-clamp-3">{preset.instruction}</p>
             )}
           </>
         ) : (
-          <p className="text-[10px] text-muted leading-relaxed">
+          <p className="text-xs text-muted leading-relaxed">
             Connect this to a Generate node to apply the same look to every image it produces.
           </p>
         )}
 
-        <button
-          className="nodrag flex items-center justify-center gap-1 text-[10px] font-medium text-muted hover:text-foreground border border-border rounded-sm px-1.5 py-1 cursor-pointer transition-colors"
-          onClick={() => setManaging(true)}
-        >
-          <SlidersHorizontal className="size-3" />
+        <Button variant="secondary" size="xs" className="nodrag mt-0.5" onClick={() => setManaging(true)}>
+          <SlidersHorizontal />
           Manage styles
-        </button>
+        </Button>
       </div>
       <Handle type="source" position={Position.Right} className="!bg-ring" />
 

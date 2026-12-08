@@ -13,8 +13,8 @@ export interface NodeTypeEntry {
 
 const NODE_TYPES: NodeTypeEntry[] = [
   { type: "prompt", icon: Pencil, label: "Prompt", desc: "Text prompt input" },
-  { type: "generateImage", icon: Wand2, label: "Generate Image", desc: "AI image generation", requires: "imageGen" },
-  { type: "imageInput", icon: Camera, label: "Image Input", desc: "Reference image URL" },
+  { type: "generateImage", icon: Wand2, label: "Generate image", desc: "AI image generation", requires: "imageGen" },
+  { type: "imageInput", icon: Camera, label: "Image input", desc: "Reference image URL" },
   { type: "style", icon: Palette, label: "Style", desc: "Apply a saved style preset" },
   { type: "subject", icon: UserRound, label: "Subject", desc: "Lock a character or product" },
   { type: "analyze", icon: Search, label: "Analyze", desc: "Vision → text/JSON", requires: "openrouter" },
@@ -42,20 +42,23 @@ export function Sidebar() {
   const onDragStart = (e: DragEvent, type: string) => { e.dataTransfer?.setData("application/reactflow", type); if (e.dataTransfer) e.dataTransfer.effectAllowed = "move"; };
 
   return (
-    <aside className="hidden md:flex w-[260px] bg-surface border-r border-border flex-col shrink-0">
-      <div className="px-4 py-3 border-b border-border">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Nodes</span>
+    <aside className="hidden md:flex w-[260px] bg-background border-r border-border flex-col shrink-0">
+      {/* 40px, so its rule meets the toolbar's beside it. */}
+      <div className="flex h-10 shrink-0 items-center border-b border-border px-4">
+        <span className="text-sm font-semibold text-foreground">Nodes</span>
       </div>
-      <div className="flex-1 overflow-y-auto p-3">
-        <p className="text-muted text-[11px] mb-2">Drag onto the canvas</p>
+      <div className="flex-1 overflow-y-auto p-2">
+        <p className="px-2 pt-1 pb-2 text-[13px] text-muted">Drag onto the canvas</p>
         {visibleNodeTypes.map((nt) => {
           const Icon = nt.icon;
           return (
-            <div key={nt.type} className="flex items-center gap-2.5 p-2.5 bg-surface-sunken border border-border rounded-md cursor-grab mb-1.5 transition-all hover:border-border-strong active:cursor-grabbing" draggable onDragStart={(e) => onDragStart(e, nt.type)}>
-              <Icon className="size-4 w-7 shrink-0 text-muted" strokeWidth={2} />
-              <div className="flex flex-col">
-                <span className="text-xs font-semibold text-foreground">{nt.label}</span>
-                <span className="text-[11px] text-muted">{nt.desc}</span>
+            <div key={nt.type} className="flex items-center gap-2.5 rounded-sm px-2 py-1.5 cursor-grab transition-colors hover:bg-surface-sunken active:cursor-grabbing" draggable onDragStart={(e) => onDragStart(e, nt.type)}>
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-sm bg-surface shadow-edge text-muted">
+                <Icon className="size-4" strokeWidth={2} />
+              </span>
+              <div className="flex min-w-0 flex-col">
+                <span className="text-sm font-medium text-foreground">{nt.label}</span>
+                <span className="truncate text-[13px] text-muted">{nt.desc}</span>
               </div>
             </div>
           );

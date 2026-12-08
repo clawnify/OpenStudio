@@ -5,6 +5,7 @@ import { useWorkflow } from "../../context";
 import { api } from "../../api";
 import { NodeHeader } from "./node-header";
 import { NodeToolbar } from "./node-toolbar";
+import { Tip } from "@/components/ui/tooltip";
 import { PillEditor } from "../pill-editor";
 import type { PromptNodeData } from "../../types";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -118,26 +119,30 @@ export function PromptNode({ id, data, selected }: Props) {
             onChange={onChange}
             referenceNodes={referenceNodes}
             onBlur={flushAutoName}
-            style={{ minHeight: "64px", maxHeight: "240px" }}
+            style={{ minHeight: "64px", maxHeight: "240px", paddingBottom: "var(--node-text-pad)" }}
           />
           <div className="node-hover-action absolute bottom-1.5 right-1.5 flex items-center gap-1">
-            <button
-              className="nodrag flex items-center gap-1 text-[10px] font-medium text-muted hover:text-foreground disabled:opacity-50 bg-surface/90 border border-border rounded-sm px-1.5 py-0.5 cursor-pointer transition-colors"
-              onClick={refine}
-              disabled={refining}
-              title="Refine this prompt with AI"
-            >
-              {refining ? <span className="spinner !w-3 !h-3" /> : <Sparkles className="size-3" />}
-              Refine
-            </button>
-            <button
-              className="nodrag flex items-center gap-1 text-[10px] font-medium text-muted hover:text-foreground bg-surface/90 border border-border rounded-sm px-1.5 py-0.5 cursor-pointer transition-colors"
-              onClick={() => { setDraftText(data.text || ""); setExpanded(true); }}
-              title="Expand editor"
-            >
-              <Maximize2 className="size-3" />
-              Expand
-            </button>
+            <Tip label="Refine this prompt with AI">
+              <button
+                className="nodrag flex h-6 items-center gap-1 text-xs font-medium text-muted hover:text-foreground disabled:opacity-50 bg-surface rounded-sm shadow-raised px-1.5 cursor-pointer transition-colors"
+                onClick={refine}
+                disabled={refining}
+                aria-label="Refine this prompt with AI"
+              >
+                {refining ? <span className="spinner !w-3 !h-3" /> : <Sparkles className="size-3" />}
+                Refine
+              </button>
+            </Tip>
+            <Tip label="Expand editor">
+              <button
+                className="nodrag flex h-6 items-center gap-1 text-xs font-medium text-muted hover:text-foreground bg-surface rounded-sm shadow-raised px-1.5 cursor-pointer transition-colors"
+                onClick={() => { setDraftText(data.text || ""); setExpanded(true); }}
+                aria-label="Expand editor"
+              >
+                <Maximize2 className="size-3" />
+                Expand
+              </button>
+            </Tip>
           </div>
         </div>
       </div>
@@ -149,11 +154,11 @@ export function PromptNode({ id, data, selected }: Props) {
           <DialogHeader>
             <DialogTitle>{data.label || "Prompt"}</DialogTitle>
             <DialogDescription>
-              Reference other nodes with <code className="text-[11px]">{"{{node_id}}"}</code>. Use the inline editor to insert references via <code className="text-[11px]">/</code>.
+              Reference other nodes with <code className="text-[13px]">{"{{node_id}}"}</code>. Use the inline editor to insert references via <code className="text-[13px]">/</code>.
             </DialogDescription>
           </DialogHeader>
           <textarea
-            className="w-full min-h-[280px] max-h-[60vh] resize-y bg-surface-sunken border border-border rounded-sm text-foreground text-sm p-3 outline-none focus:border-ring leading-relaxed"
+            className="field w-full min-h-[280px] max-h-[60vh] resize-y text-foreground text-[0.9375rem] p-3 leading-relaxed"
             value={draftText}
             autoFocus
             onChange={(e) => setDraftText(e.target.value)}
