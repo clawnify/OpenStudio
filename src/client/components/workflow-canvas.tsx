@@ -10,6 +10,7 @@ import "@xyflow/react/dist/style.css";
 import { Plus } from "lucide-react";
 import { useWorkflow } from "../context";
 import { useNodeTypes } from "./sidebar";
+import { Button } from "@/components/ui/button";
 import { PromptNode } from "./nodes/prompt-node";
 import { GenerateNode } from "./nodes/generate-node";
 import { ImageInputNode } from "./nodes/image-input-node";
@@ -81,14 +82,11 @@ export function WorkflowCanvas() {
     return (
       <div className="flex-1 flex items-center justify-center">
         <div className="flex flex-col items-center text-center max-w-sm px-6">
-          <h2 className="text-base font-semibold mb-1 text-foreground">No workflow selected</h2>
-          <p className="text-[13px] text-muted mb-4">Create a workflow to start building AI image-generation pipelines.</p>
-          <button
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-xs font-semibold border-none cursor-pointer transition-all bg-primary text-on-primary hover:bg-primary-hover"
-            onClick={createWorkflow}
-          >
-            <Plus className="size-3.5" /> New Workflow
-          </button>
+          <h2 className="text-[0.9375rem] font-semibold mb-1 text-foreground">No workflow selected</h2>
+          <p className="text-sm text-muted mb-4">Create a workflow to start building AI image-generation pipelines.</p>
+          <Button onClick={createWorkflow}>
+            <Plus className="size-3.5" /> New workflow
+          </Button>
         </div>
       </div>
     );
@@ -158,29 +156,25 @@ export function WorkflowCanvas() {
       </ReactFlow>
 
       <div className="md:hidden absolute top-3 left-3 z-10">
-        <button
-          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-sm text-xs font-semibold bg-surface border border-border text-foreground shadow-sm cursor-pointer"
-          aria-expanded={nodeMenuOpen}
-          onClick={() => setNodeMenuOpen((o) => !o)}
-        >
+        <Button variant="secondary" aria-expanded={nodeMenuOpen} onClick={() => setNodeMenuOpen((o) => !o)}>
           <Plus className="size-3.5" /> Node
-        </button>
+        </Button>
         {nodeMenuOpen && (
           <>
             <div className="fixed inset-0" onClick={() => setNodeMenuOpen(false)} />
-            <div className="absolute top-full left-0 mt-1.5 w-60 max-h-[60dvh] overflow-y-auto p-1 bg-surface border border-border rounded-md shadow-md">
+            <div className="absolute top-full left-0 mt-1.5 w-64 max-h-[60dvh] overflow-y-auto p-1 bg-surface rounded-md shadow-float">
               {nodeTypeEntries.map((nt) => {
                 const Icon = nt.icon;
                 return (
                   <button
                     key={nt.type}
-                    className="flex w-full items-center gap-2.5 px-2.5 py-2 rounded-sm text-left cursor-pointer hover:bg-surface-sunken"
+                    className="flex w-full items-center gap-2.5 px-2 py-1.5 rounded-sm text-left cursor-pointer hover:bg-surface-sunken"
                     onClick={() => addNodeAtCenter(nt.type)}
                   >
                     <Icon className="size-4 shrink-0 text-muted" strokeWidth={2} />
                     <span className="flex flex-col">
-                      <span className="text-xs font-semibold text-foreground">{nt.label}</span>
-                      <span className="text-[11px] text-muted">{nt.desc}</span>
+                      <span className="text-sm font-medium text-foreground">{nt.label}</span>
+                      <span className="text-[13px] text-muted">{nt.desc}</span>
                     </span>
                   </button>
                 );

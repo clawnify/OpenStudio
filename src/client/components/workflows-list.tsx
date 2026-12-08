@@ -3,6 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Plus, Copy, Trash2 } from "lucide-react";
 import { useWorkflow } from "../context";
 import type { Workflow } from "../types";
+import { Button } from "@/components/ui/button";
+import { Tip } from "@/components/ui/tooltip";
+import { PageToolbar } from "./page-toolbar";
 
 function nodeCount(wf: Workflow): number {
   try {
@@ -50,58 +53,46 @@ export function WorkflowsList() {
 
   const totalNodes = workflows.reduce((sum, wf) => sum + nodeCount(wf), 0);
 
-  return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-background">
-      <div className="max-w-[1200px] mx-auto w-full px-4 py-4 sm:px-6 sm:py-6">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-xl font-bold tracking-tight text-foreground">Workflows</h1>
-          <button
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-xs font-semibold border-none cursor-pointer transition-all bg-primary text-on-primary hover:bg-primary-hover"
-            onClick={create}
-          >
-            <Plus className="size-3.5" /> New Workflow
-          </button>
-        </div>
+  const newButton = (
+    <Button onClick={create}>
+      <Plus className="size-3.5" /> New workflow
+    </Button>
+  );
 
+  return (
+    <>
+      <PageToolbar title="Workflows" count={workflows.length}>{newButton}</PageToolbar>
+      <div className="flex-1 min-h-0 overflow-y-auto bg-background">
         {workflows.length === 0 ? (
-          <div className="flex flex-col items-center text-center py-24">
-            <p className="text-sm text-foreground font-medium mb-1">No workflows yet</p>
-            <p className="text-[13px] text-muted mb-4">Create your first to start building AI image-generation pipelines.</p>
-            <button
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-xs font-semibold border-none cursor-pointer transition-all bg-primary text-on-primary hover:bg-primary-hover"
-              onClick={create}
-            >
-              <Plus className="size-3.5" /> New Workflow
-            </button>
+          <div className="flex flex-col items-center text-center px-6 py-24">
+            <p className="text-[0.9375rem] font-semibold text-foreground mb-1">No workflows yet</p>
+            <p className="text-sm text-muted mb-4">Create your first to start building AI image-generation pipelines.</p>
+            {newButton}
           </div>
         ) : (
-          <div className="bg-surface border border-border rounded-md overflow-hidden">
-            <div className="px-4 py-3 border-b border-border">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-                All workflows · {workflows.length}
-              </span>
-            </div>
+          <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead className="bg-surface-sunken">
-                  <tr className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-                    <th className="px-4 py-2.5 font-semibold">Name</th>
-                    <th className="px-4 py-2.5 font-semibold text-right">Nodes</th>
-                    <th className="px-4 py-2.5 font-semibold">Updated</th>
-                    <th className="px-4 py-2.5 font-semibold w-16"></th>
+              <table className="w-full text-left text-[13px]">
+                <thead>
+                  <tr className="h-8 border-b border-rule text-[13px] text-muted">
+                    <th className="pl-4 pr-3 font-medium">Name</th>
+                    <th className="px-3 font-medium text-right">Nodes</th>
+                    <th className="px-3 font-medium">Updated</th>
+                    <th className="pl-3 pr-4 w-20"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   {workflows.map((wf) => (
                     <tr
                       key={wf.id}
-                      className="group border-t border-border hover:bg-surface-sunken cursor-pointer transition-colors"
+                      className="group h-8 border-b border-rule hover:bg-surface-sunken cursor-pointer transition-colors [[data-agent]_&]:h-11"
                       onClick={() => editingId !== wf.id && open(wf.id)}
                     >
-                      <td className="px-4 py-2.5">
+                      <td className="pl-4 pr-3">
                         {editingId === wf.id ? (
                           <input
-                            className="bg-surface border border-ring rounded-sm text-foreground text-[13px] px-1.5 py-0.5 outline-none w-full max-w-xs"
+                            className="field h-7 w-full max-w-xs px-2 text-[13px] text-foreground"
+                            aria-label="Workflow name"
                             value={editName}
                             autoFocus
                             onClick={(e) => e.stopPropagation()}
@@ -114,33 +105,41 @@ export function WorkflowsList() {
                             }}
                           />
                         ) : (
-                          <span
-                            className="text-[13px] font-medium text-foreground"
-                            onDoubleClick={(e) => { e.stopPropagation(); startRename(wf); }}
-                            title="Double-click to rename"
-                          >
-                            {wf.name}
-                          </span>
+                          <Tip label="Double-click to rename" side="bottom">
+                            <span
+                              className="font-medium text-foreground"
+                              onDoubleClick={(e) => { e.stopPropagation(); startRename(wf); }}
+                            >
+                              {wf.name}
+                            </span>
+                          </Tip>
                         )}
                       </td>
-                      <td className="px-4 py-2.5 text-right text-[13px] tabular-nums text-muted">{nodeCount(wf)}</td>
-                      <td className="px-4 py-2.5 text-[13px] text-muted">{relativeTime(wf.updated_at)}</td>
-                      <td className="px-4 py-2.5">
-                        <div className="node-hover-action flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity">
-                          <button
-                            className="p-1 pointer-coarse:p-2 rounded-sm text-faint hover:text-foreground hover:bg-surface cursor-pointer transition-colors"
-                            title="Duplicate"
-                            onClick={(e) => { e.stopPropagation(); duplicateWorkflow(wf.id); }}
-                          >
-                            <Copy className="size-3.5" />
-                          </button>
-                          <button
-                            className="p-1 pointer-coarse:p-2 rounded-sm text-faint hover:text-danger hover:bg-danger-tint cursor-pointer transition-colors"
-                            title="Delete"
-                            onClick={(e) => { e.stopPropagation(); deleteWorkflow(wf.id); }}
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
+                      <td className="tnum px-3 text-right text-muted">{nodeCount(wf)}</td>
+                      <td className="px-3 text-muted">{relativeTime(wf.updated_at)}</td>
+                      <td className="pl-3 pr-4">
+                        <div className="node-hover-action flex items-center justify-end gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity">
+                          <Tip label="Duplicate">
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`Duplicate ${wf.name}`}
+                              onClick={(e) => { e.stopPropagation(); duplicateWorkflow(wf.id); }}
+                            >
+                              <Copy />
+                            </Button>
+                          </Tip>
+                          <Tip label="Delete">
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              className="hover:bg-danger-tint hover:text-danger"
+                              aria-label={`Delete ${wf.name}`}
+                              onClick={(e) => { e.stopPropagation(); deleteWorkflow(wf.id); }}
+                            >
+                              <Trash2 />
+                            </Button>
+                          </Tip>
                         </div>
                       </td>
                     </tr>
@@ -148,12 +147,12 @@ export function WorkflowsList() {
                 </tbody>
               </table>
             </div>
-            <div className="px-4 py-2.5 border-t border-border text-[11px] text-muted">
-              {workflows.length} workflow{workflows.length === 1 ? "" : "s"} · {totalNodes} node{totalNodes === 1 ? "" : "s"} total
-            </div>
-          </div>
+            <p className="tnum px-4 py-3 text-[13px] text-muted">
+              {workflows.length} workflow{workflows.length === 1 ? "" : "s"}, {totalNodes} node{totalNodes === 1 ? "" : "s"} in total.
+            </p>
+          </>
         )}
       </div>
-    </div>
+    </>
   );
 }

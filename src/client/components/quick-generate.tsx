@@ -1,11 +1,14 @@
-import { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo, type DragEvent, type KeyboardEvent } from "react";
-import { Sparkles, Copy, Palette, UserRound } from "lucide-react";
+import { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
+import { Sparkles, Copy, Palette, UserRound, ChevronDown, Minus, Plus, X, ImagePlus, type LucideIcon } from "lucide-react";
 import { useWorkflow } from "../context";
 import { api } from "../api";
 import { formatCost, relativePrice } from "../cost";
 import type { Generation } from "../types";
 import { StylePresetsDialog } from "./style-presets-dialog";
 import { ImageLightbox } from "./image-lightbox";
+import { PageToolbar } from "./page-toolbar";
+import { Button } from "@/components/ui/button";
+import { Tip } from "@/components/ui/tooltip";
 
 const ASPECT_RATIOS = ["1:1", "3:2", "2:3", "16:9", "9:16", "4:3", "3:4", "4:5", "5:4", "21:9"];
 const IMAGE_SIZES = ["0.5K", "1K", "2K", "4K"];
@@ -60,8 +63,8 @@ function JustifiedRow({ items, containerWidth, perRow, onSelect, onDragStart, on
             <div key={`loading-${i}`} className="relative overflow-hidden bg-surface-sunken shrink-0" style={{ width: `${width}px`, height: `${rowHeight}px` }}>
               <div className="w-full h-full bg-surface-sunken animate-pulse" />
               <div className="absolute top-3 left-3">
-                <span className="px-2.5 py-1 bg-surface/80 text-muted text-xs font-semibold backdrop-blur-sm flex items-center gap-1.5 shadow-sm">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-muted animate-pulse" />
+                <span className="inline-flex h-5 items-center gap-1.5 rounded-full bg-surface/90 px-2 text-[13px] font-medium text-muted">
+                  <span className="inline-block size-1.5 rounded-full bg-muted animate-pulse" />
                   Generating
                 </span>
               </div>
@@ -83,32 +86,32 @@ function JustifiedRow({ items, containerWidth, perRow, onSelect, onDragStart, on
             {gen.image_url ? (
               <img className="block w-full h-full object-cover" src={gen.image_url} alt={gen.prompt} loading="lazy" />
             ) : (
-              <div className="h-full flex items-center justify-center text-center text-danger text-xs p-6">
+              <div className="h-full flex items-center justify-center text-center text-danger text-[13px] font-medium p-6">
                 <div>
                   <span>Failed</span>
-                  {gen.error && <small className="block mt-1 text-faint text-[10px]">{gen.error.slice(0, 60)}</small>}
+                  {gen.error && <small className="block mt-1 text-muted text-xs font-normal">{gen.error.slice(0, 60)}</small>}
                 </div>
               </div>
             )}
-            <div className="absolute inset-x-0 bottom-0 pt-8 px-3 pb-3 bg-black/40 flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-              <span className="text-[11px] text-white leading-snug">{gen.prompt.slice(0, 80)}{gen.prompt.length > 80 ? "..." : ""}</span>
+            <div className="absolute inset-x-0 bottom-0 pt-8 px-3 pb-3 bg-black/60 flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="text-[13px] text-white leading-snug">{gen.prompt.slice(0, 80)}{gen.prompt.length > 80 ? "..." : ""}</span>
               <div className="flex items-center justify-between mt-1 gap-1">
-                <span className="text-[10px] text-white/60">
+                <span className="tnum min-w-0 truncate text-xs text-white/85">
                   {gen.model.split("/").pop()}
                   {formatCost(gen.cost_usd, costUnit) && (
-                    <span className="ml-1.5 text-white/45">{formatCost(gen.cost_usd, costUnit)}</span>
+                    <span className="ml-1.5">{formatCost(gen.cost_usd, costUnit)}</span>
                   )}
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1">
                   <button
-                    className="inline-flex items-center gap-1 text-[10px] text-white/80 bg-white/15 hover:bg-white/25 border-none px-2 py-0.5 cursor-pointer transition-colors"
+                    className="inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-sm text-xs font-medium text-white bg-white/10 hover:bg-white/20 border-none px-2 cursor-pointer transition-colors"
                     onClick={async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(gen.prompt); } catch {} }}
-                    title="Copy prompt"
+                    aria-label="Copy prompt"
                   >
                     <Copy className="size-3.5" /> Copy
                   </button>
                   <button
-                    className="text-[10px] text-white/80 bg-white/15 hover:bg-white/25 border-none px-2 py-0.5 cursor-pointer transition-colors"
+                    className="inline-flex h-6 items-center whitespace-nowrap rounded-sm text-xs font-medium text-white bg-white/10 hover:bg-white/20 border-none px-2 cursor-pointer transition-colors"
                     onClick={(e) => { e.stopPropagation(); if (gen.image_url) onUseAsSource(gen.image_url); }}
                   >
                     Use as source
@@ -121,6 +124,35 @@ function JustifiedRow({ items, containerWidth, perRow, onSelect, onDragStart, on
       })}
     </div>
   );
+}
+
+/** A setting in the prompt bar: the raised button shape with a chevron (DESIGN.md → select-trigger). */
+function BarSelect({ label, tip, icon: Icon, on, className = "", value, onChange, children }: {
+  label: string;
+  tip?: string;
+  icon?: LucideIcon;
+  /** Marks a preset as applied: the glyph turns ink. */
+  on?: boolean;
+  className?: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  const control = (
+    <label className={`relative flex h-7 shrink-0 items-center rounded-sm bg-surface shadow-raised transition-colors hover:bg-surface-sunken focus-within:ring-2 focus-within:ring-ring ${className}`}>
+      {Icon && <Icon className={`pointer-events-none absolute left-2 size-3.5 ${on ? "text-foreground" : "text-muted"}`} />}
+      <select
+        aria-label={label}
+        className={`h-full w-full min-w-0 cursor-pointer appearance-none truncate bg-transparent text-[13px] font-medium text-foreground outline-none ${Icon ? "pl-7" : "pl-2.5"} pr-7`}
+        value={value}
+        onChange={(e) => onChange((e.target as HTMLSelectElement).value)}
+      >
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-muted" />
+    </label>
+  );
+  return tip ? <Tip label={tip}>{control}</Tip> : control;
 }
 
 export function QuickGenerate() {
@@ -266,7 +298,7 @@ export function QuickGenerate() {
       const r = 10;
       const b = 2;
       // Draw rounded border
-      ctx.fillStyle = "#2563eb"; // ring blue
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--ring").trim(); // the ink ring
       ctx.beginPath();
       ctx.roundRect(0, 0, size, size, r);
       ctx.fill();
@@ -306,13 +338,18 @@ export function QuickGenerate() {
     return buildRows(items, perRow);
   }, [pendingCount, pendingRatio, generations, imageDims, perRow]);
 
+  const subjects = stylePresets.filter((p) => p.kind === "subject");
+  const styles = stylePresets.filter((p) => p.kind === "style");
+
   return (
     <div className="flex-1 flex flex-col min-h-0 relative bg-background">
+      <PageToolbar title="Generate" count={generations.length || undefined} />
       {/* Image grid */}
       <div className="flex-1 overflow-y-auto" ref={gridRef}>
         {generations.length === 0 && !generating && (
-          <div className="h-full flex items-center justify-center">
-            <p className="text-muted text-sm">{noProvider ? "Connect an image provider to start generating" : "Describe the scene you imagine"}</p>
+          <div className="h-full flex flex-col items-center justify-center px-6 text-center">
+            <p className="text-[0.9375rem] font-semibold text-foreground mb-1">No images yet</p>
+            <p className="text-sm text-muted">{noProvider ? "Connect an image provider to start generating." : "Describe the scene you imagine below, then generate."}</p>
           </div>
         )}
         {containerWidth > 0 && (
@@ -334,22 +371,24 @@ export function QuickGenerate() {
 
       {/* Error */}
       {error && (
-        <div className="flex items-center justify-between px-4 py-2 bg-danger-tint border-t border-border text-danger text-xs shrink-0">
-          <span>{error}</span>
-          <button className="bg-transparent border-none text-danger text-lg cursor-pointer" onClick={() => setError(null)}>&times;</button>
+        <div role="alert" className="flex items-center justify-between gap-3 pl-4 pr-2 py-1.5 bg-danger-tint border-t border-border text-danger text-[13px] shrink-0">
+          <span className="min-w-0 break-words">{error}</span>
+          <Button variant="ghost" size="icon-xs" className="text-danger hover:bg-transparent hover:text-danger" onClick={() => setError(null)} aria-label="Dismiss">
+            <X />
+          </Button>
         </div>
       )}
 
       {noProvider && (
-        <div role="status" className="shrink-0 mx-2 sm:mx-auto mb-2 sm:w-full max-w-3xl rounded-md border border-border bg-surface-sunken px-4 py-2.5 text-xs text-muted">
+        <div role="status" className="shrink-0 mx-2 sm:mx-auto mb-2 sm:w-full max-w-3xl rounded-md bg-surface-sunken px-4 py-2.5 text-[13px] text-muted">
           No image model is connected. Add an OpenRouter, OpenAI or fal.ai API key to this app to generate images.
         </div>
       )}
 
-      {/* Bottom bar */}
+      {/* The prompt bar: a floating composer. */}
       <div
-        className={`shrink-0 mx-2 mb-2 sm:mx-auto sm:mb-4 sm:w-full max-w-3xl rounded-lg border-2 bg-surface shadow-md transition-colors ${
-          barDragOver ? "border-ring bg-surface-sunken" : "border-border"
+        className={`shrink-0 mx-2 mb-2 sm:mx-auto sm:mb-4 sm:w-full max-w-3xl rounded-lg shadow-float transition-colors ${
+          barDragOver ? "bg-surface-sunken ring-2 ring-ring" : "bg-surface"
         }`}
         onDragOver={(e) => { e.preventDefault(); setBarDragOver(true); }}
         onDragLeave={() => setBarDragOver(false)}
@@ -359,29 +398,33 @@ export function QuickGenerate() {
           {attachments.length > 0 && (
             <div className="flex gap-2 mb-3">
               {attachments.map((url, i) => (
-                <div key={i} className="relative w-12 h-12 rounded-sm overflow-hidden border border-border group/att">
-                  <img className="w-full h-full object-cover" src={url} alt="attachment" />
+                <div key={i} className="relative size-12 rounded-sm overflow-hidden ring-1 ring-border group/att">
+                  <img className="w-full h-full object-cover" src={url} alt="Source" />
                   <button
-                    className="absolute inset-0 bg-black/40 pointer-coarse:bg-black/25 text-white border-none text-sm cursor-pointer opacity-0 group-hover/att:opacity-100 pointer-coarse:opacity-100 transition-opacity flex items-center justify-center"
+                    className="absolute inset-0 bg-black/40 pointer-coarse:bg-black/25 text-white border-none cursor-pointer opacity-0 group-hover/att:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 transition-opacity flex items-center justify-center"
                     onClick={() => setAttachments((prev) => prev.filter((_, j) => j !== i))}
                     aria-label="Remove source"
                   >
-                    &times;
+                    <X className="size-4" />
                   </button>
                 </div>
               ))}
-              <button
-                className="w-12 h-12 rounded-sm bg-surface-sunken border border-border text-faint text-xl cursor-pointer flex items-center justify-center transition-all hover:bg-surface-sunken hover:text-muted"
-                onClick={() => fileRef.current?.click()}
-              >
-                +
-              </button>
+              <Tip label="Add another source image">
+                <button
+                  className="size-12 rounded-sm bg-surface-sunken text-muted cursor-pointer flex items-center justify-center transition-colors hover:text-foreground"
+                  onClick={() => fileRef.current?.click()}
+                  aria-label="Add source"
+                >
+                  <Plus className="size-4" />
+                </button>
+              </Tip>
             </div>
           )}
           <textarea
             ref={textareaRef}
-            className="w-full bg-transparent text-foreground text-sm leading-relaxed resize-none outline-none min-h-[24px] max-h-[240px] overflow-y-auto placeholder:text-faint border-none p-0"
+            className="w-full bg-transparent text-foreground text-[0.9375rem] leading-relaxed resize-none outline-none min-h-[24px] max-h-[240px] overflow-y-auto placeholder:text-faint border-none p-0"
             placeholder="Describe the scene you imagine"
+            aria-label="Prompt"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={onKeyDown}
@@ -390,71 +433,69 @@ export function QuickGenerate() {
         </div>
         <div className="flex items-center justify-between gap-2 px-3 sm:px-4 pb-3 pt-0">
           {/* Phones: one row of controls that scrolls sideways, instead of wrapping into four. */}
-          <div className="flex items-center gap-2 min-w-0 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:pr-6 max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] sm:flex-wrap sm:overflow-visible">
+          <div className="flex items-center gap-1.5 min-w-0 flex-nowrap overflow-x-auto p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:pr-6 max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] sm:flex-wrap sm:overflow-visible">
             {models.length > 0 && (
-            <select className="h-8 bg-surface-sunken border border-border rounded-full text-muted text-xs font-medium px-3 cursor-pointer outline-none appearance-none transition-all hover:bg-surface-sunken max-w-[9rem] sm:max-w-[260px] shrink-0" value={model} onChange={(e) => setModel((e.target as HTMLSelectElement).value)}>
-              {models.map((m) => {
-                const price = relativePrice(m.imageTokenPrice, tokenPrices);
-                return <option key={m.id} value={m.id}>{price ? `${m.name} · ${price}` : m.name}</option>;
-              })}
-            </select>
+              <BarSelect label="Model" className="max-w-[9rem] sm:max-w-[260px]" value={model} onChange={setModel}>
+                {models.map((m) => {
+                  const price = relativePrice(m.imageTokenPrice, tokenPrices);
+                  return <option key={m.id} value={m.id}>{price ? `${m.name} · ${price}` : m.name}</option>;
+                })}
+              </BarSelect>
             )}
-            <select className="h-8 shrink-0 bg-surface-sunken border border-border rounded-full text-muted text-xs font-medium px-3 cursor-pointer outline-none appearance-none transition-all hover:bg-surface-sunken" value={aspectRatio} onChange={(e) => setAspectRatio((e.target as HTMLSelectElement).value)}>
+            <BarSelect label="Aspect ratio" value={aspectRatio} onChange={setAspectRatio}>
               {ASPECT_RATIOS.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
-            <select className="h-8 shrink-0 bg-surface-sunken border border-border rounded-full text-muted text-xs font-medium px-3 cursor-pointer outline-none appearance-none transition-all hover:bg-surface-sunken" value={imageSize} onChange={(e) => setImageSize((e.target as HTMLSelectElement).value)}>
+            </BarSelect>
+            <BarSelect label="Resolution" value={imageSize} onChange={setImageSize}>
               {IMAGE_SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-            <div className="flex items-center h-8 shrink-0 bg-surface-sunken border border-border rounded-full pl-2.5 pr-1 gap-1">
-              <UserRound className={`size-3.5 shrink-0 ${subjectPresetId ? "text-primary" : "text-muted"}`} />
-              <select
-                className="h-full max-w-[10rem] bg-transparent border-none text-muted text-xs font-medium pr-1 cursor-pointer outline-none appearance-none"
-                value={subjectPresetId}
-                onChange={(e) => {
-                  const v = (e.target as HTMLSelectElement).value;
-                  if (v === "__manage") { setManagingSubjects(true); return; }
-                  setSubjectPresetId(v);
-                }}
-                title="Keep the same character or product across every generation"
-              >
-                <option value="">No subject</option>
-                {stylePresets.filter((p) => p.kind === "subject").map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                <option value="__manage">Manage subjects...</option>
-              </select>
-            </div>
-            <div className="flex items-center h-8 shrink-0 bg-surface-sunken border border-border rounded-full pl-2.5 pr-1 gap-1">
-              <Palette className={`size-3.5 shrink-0 ${stylePresetId ? "text-primary" : "text-muted"}`} />
-              <select
-                className="h-full max-w-[10rem] bg-transparent border-none text-muted text-xs font-medium pr-1 cursor-pointer outline-none appearance-none"
-                value={stylePresetId}
-                onChange={(e) => {
-                  const v = (e.target as HTMLSelectElement).value;
-                  if (v === "__manage") { setManagingStyles(true); return; }
-                  setStylePresetId(v);
-                }}
-                title="Apply a saved style to every generation"
-              >
-                <option value="">No style</option>
-                {stylePresets.filter((p) => p.kind === "style").map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                <option value="__manage">Manage styles...</option>
-              </select>
-            </div>
-            <div className="flex items-center h-8 shrink-0 border border-border rounded-full overflow-hidden">
-              <button className="w-7 h-full bg-surface-sunken border-none text-muted text-sm cursor-pointer flex items-center justify-center transition-colors hover:bg-surface-sunken" onClick={() => setImageCount(Math.max(1, imageCount - 1))}>-</button>
-              <span className="w-7 text-center text-xs font-semibold text-muted">{imageCount}</span>
-              <button className="w-7 h-full bg-surface-sunken border-none text-muted text-sm cursor-pointer flex items-center justify-center transition-colors hover:bg-surface-sunken" onClick={() => setImageCount(Math.min(8, imageCount + 1))}>+</button>
+            </BarSelect>
+            <BarSelect
+              label="Subject"
+              tip="Keep the same character or product across every generation"
+              icon={UserRound}
+              on={!!subjectPresetId}
+              className="max-w-[9.5rem]"
+              value={subjectPresetId}
+              onChange={(v) => { if (v === "__manage") { setManagingSubjects(true); return; } setSubjectPresetId(v); }}
+            >
+              <option value="">No subject</option>
+              {subjects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              <option value="__manage">Manage subjects...</option>
+            </BarSelect>
+            <BarSelect
+              label="Style"
+              tip="Apply a saved style to every generation"
+              icon={Palette}
+              on={!!stylePresetId}
+              className="max-w-[9.5rem]"
+              value={stylePresetId}
+              onChange={(v) => { if (v === "__manage") { setManagingStyles(true); return; } setStylePresetId(v); }}
+            >
+              <option value="">No style</option>
+              {styles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              <option value="__manage">Manage styles...</option>
+            </BarSelect>
+            <div className="flex items-center h-7 shrink-0 rounded-sm bg-surface shadow-raised" role="group" aria-label="Number of images">
+              <button className="size-7 rounded-l-sm text-muted cursor-pointer flex items-center justify-center transition-colors hover:bg-surface-sunken hover:text-foreground" onClick={() => setImageCount(Math.max(1, imageCount - 1))} aria-label="Fewer images">
+                <Minus className="size-3.5" />
+              </button>
+              <span className="tnum w-5 text-center text-[13px] font-medium text-foreground">{imageCount}</span>
+              <button className="size-7 rounded-r-sm text-muted cursor-pointer flex items-center justify-center transition-colors hover:bg-surface-sunken hover:text-foreground" onClick={() => setImageCount(Math.min(8, imageCount + 1))} aria-label="More images">
+                <Plus className="size-3.5" />
+              </button>
             </div>
             {attachments.length === 0 && (
-              <button className="h-8 shrink-0 whitespace-nowrap px-3 bg-surface-sunken border border-border rounded-full text-muted text-xs font-medium cursor-pointer flex items-center gap-1.5 transition-all hover:bg-surface-sunken" onClick={() => fileRef.current?.click()}>+ Source</button>
+              <Button variant="secondary" className="text-[13px]" onClick={() => fileRef.current?.click()}>
+                <ImagePlus className="size-3.5" /> Source
+              </Button>
             )}
           </div>
-          <button
-            className="h-10 px-4 sm:px-6 rounded-sm bg-primary text-on-primary text-sm font-semibold border-none cursor-pointer shrink-0 flex items-center gap-1.5 transition-all hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+          <Button
+            className="px-3"
             onClick={generate}
             disabled={generating || !prompt.trim() || noProvider}
           >
-            {generating ? <span className="spinner !border-white/30 !border-t-white" /> : <>Generate{imageCount > 1 && <><Sparkles className="size-4" />{imageCount}</>}</>}
-          </button>
+            {generating ? <span className="spinner" /> : <>Generate{imageCount > 1 && <><Sparkles className="size-3.5" /><span className="tnum">{imageCount}</span></>}</>}
+          </Button>
         </div>
       </div>
 

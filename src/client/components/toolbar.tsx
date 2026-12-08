@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Play, Workflow, Images, Save, History } from "lucide-react";
 import { useWorkflow } from "../context";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Tip } from "@/components/ui/tooltip";
+import { PageToolbar } from "./page-toolbar";
 
 interface Props {
   workflowView: "canvas" | "outputs";
@@ -12,88 +15,73 @@ export function Toolbar({ workflowView, onWorkflowViewChange }: Props) {
   const { activeWorkflow, saveWorkflow, executeWorkflow, executing, lastRunResults } = useWorkflow();
   const [showResults, setShowResults] = useState(false);
 
-  const tabClass = (active: boolean) =>
-    `inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-semibold cursor-pointer transition-all ${
-      active ? "bg-surface-sunken text-foreground" : "bg-transparent text-muted hover:text-foreground"
+  // A segmented control: the active segment is raised white on the sunken track.
+  const segmentClass = (active: boolean) =>
+    `inline-flex h-6 items-center gap-1.5 rounded-[0.375rem] px-2 text-[13px] font-medium cursor-pointer transition-colors ${
+      active ? "bg-surface text-foreground shadow-raised" : "text-muted hover:text-foreground"
     }`;
 
   return (
-    <div className="flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2 bg-surface border-b border-border shrink-0">
-      <div className="flex items-center gap-3 min-w-0">
-        {activeWorkflow && (
-          <span className="text-sm font-semibold text-foreground truncate" title={activeWorkflow.name}>{activeWorkflow.name}</span>
-        )}
-      </div>
-      {/* Phones keep one row: secondary controls drop their labels, Execute keeps its own. */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        <div className="inline-flex border border-border rounded-sm overflow-hidden">
-          <button className={tabClass(workflowView === "canvas")} onClick={() => onWorkflowViewChange("canvas")} aria-label="Canvas" title="Canvas">
+    <>
+      <PageToolbar title={activeWorkflow?.name ?? "Workflow"} back={{ label: "Workflows", to: "/workflows" }}>
+        {/* Phones keep one row: secondary controls drop their labels, Execute keeps its own. */}
+        <div className="inline-flex h-7 items-center gap-0.5 rounded-sm bg-surface-sunken p-0.5" role="group" aria-label="View">
+          <button className={segmentClass(workflowView === "canvas")} onClick={() => onWorkflowViewChange("canvas")} aria-label="Canvas" aria-pressed={workflowView === "canvas"}>
             <Workflow className="size-3.5 sm:hidden" /><span className="hidden sm:inline">Canvas</span>
           </button>
-          <button className={tabClass(workflowView === "outputs")} onClick={() => onWorkflowViewChange("outputs")} aria-label="Outputs" title="Outputs">
+          <button className={segmentClass(workflowView === "outputs")} onClick={() => onWorkflowViewChange("outputs")} aria-label="Outputs" aria-pressed={workflowView === "outputs"}>
             <Images className="size-3.5 sm:hidden" /><span className="hidden sm:inline">Outputs</span>
           </button>
         </div>
-        <button
-          className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3.5 rounded-sm text-xs font-semibold border border-border cursor-pointer transition-all bg-surface text-foreground hover:bg-surface-sunken disabled:opacity-50 disabled:cursor-not-allowed"
-          onClick={saveWorkflow}
-          disabled={!activeWorkflow}
-          aria-label="Save"
-          title="Save"
-        >
-          <Save className="size-3.5 sm:hidden" /><span className="hidden sm:inline">Save</span>
-        </button>
-        <button
-          className="inline-flex items-center gap-1.5 h-8 px-3 sm:px-5 rounded-sm text-xs font-semibold border-none cursor-pointer transition-all bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
-          onClick={executeWorkflow}
-          disabled={!activeWorkflow || executing}
-        >
-          {executing ? (<><span className="spinner !border-white/30 !border-t-white" /> Running...</>) : (<><Play className="size-3.5" /> Execute</>)}
-        </button>
         {lastRunResults.length > 0 && (
-          <button
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-sm text-xs font-semibold border border-border cursor-pointer bg-surface text-foreground hover:bg-surface-sunken"
-            onClick={() => setShowResults(true)}
-            aria-label={`Last run (${lastRunResults.length})`}
-            title="Reopen the most recent run's results"
-          >
-            <History className="size-3.5 sm:hidden" />
-            <span className="sm:hidden">{lastRunResults.length}</span>
-            <span className="hidden sm:inline">Last run ({lastRunResults.length})</span>
-          </button>
+          <Tip label="Reopen the most recent run's results">
+            <Button variant="secondary" onClick={() => setShowResults(true)} aria-label={`Last run (${lastRunResults.length})`}>
+              <History className="size-3.5 sm:hidden" />
+              <span className="tnum sm:hidden">{lastRunResults.length}</span>
+              <span className="hidden sm:inline">Last run <span className="tnum text-muted">{lastRunResults.length}</span></span>
+            </Button>
+          </Tip>
         )}
-      </div>
+        <Button variant="secondary" onClick={saveWorkflow} disabled={!activeWorkflow} aria-label="Save">
+          <Save className="size-3.5 sm:hidden" /><span className="hidden sm:inline">Save</span>
+        </Button>
+        <Button onClick={executeWorkflow} disabled={!activeWorkflow || executing}>
+          {executing ? (<><span className="spinner" /> Running…</>) : (<><Play className="size-3.5" /> Execute</>)}
+        </Button>
+      </PageToolbar>
 
       <Dialog open={showResults} onOpenChange={setShowResults}>
         <DialogContent className="sm:max-w-3xl max-h-[80dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Last run · {lastRunResults.length} output{lastRunResults.length === 1 ? "" : "s"}</DialogTitle>
+            <DialogTitle>
+              Last run <span className="tnum font-normal text-muted">{lastRunResults.length} output{lastRunResults.length === 1 ? "" : "s"}</span>
+            </DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {lastRunResults.map((r) => (
-              <div key={r.nodeId} className="border border-border rounded-md p-3 bg-surface-sunken">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-semibold text-foreground">{r.label}</span>
-                  <span className="text-[10px] text-muted uppercase tracking-wide">{r.type}</span>
+              <div key={r.nodeId} className="rounded-md bg-surface p-3 shadow-edge">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="truncate text-sm font-medium text-foreground">{r.label}</span>
+                  <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-cat-neutral-tint px-2 text-[13px] text-cat-neutral-text">{r.type}</span>
                 </div>
                 {r.imageUrl && (
-                  <img className="block w-full rounded-sm border border-border mb-2" src={r.imageUrl} alt={r.label} />
+                  <img className="block w-full rounded-sm mb-2" src={r.imageUrl} alt={r.label} />
                 )}
                 {r.imageUrls && r.imageUrls.length > 0 && (
                   <div className="grid grid-cols-2 gap-1 mb-2">
                     {r.imageUrls.map((u, i) => (
-                      <img key={i} className="block w-full aspect-square object-cover rounded-sm border border-border" src={u} alt={`${r.label} ${i + 1}`} />
+                      <img key={i} className="block w-full aspect-square object-cover rounded-sm" src={u} alt={`${r.label} ${i + 1}`} />
                     ))}
                   </div>
                 )}
                 {r.text && (
-                  <pre className="text-[11px] p-2 rounded-sm bg-surface border border-border text-muted max-h-[200px] overflow-y-auto whitespace-pre-wrap break-words">{r.text}</pre>
+                  <pre className="text-[13px] p-2 rounded-sm bg-surface-sunken text-muted max-h-[200px] overflow-y-auto whitespace-pre-wrap break-words">{r.text}</pre>
                 )}
               </div>
             ))}
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

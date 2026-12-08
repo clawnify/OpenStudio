@@ -29,12 +29,12 @@ export function NodeHeader({ id, label, icon: Icon }: Props) {
   };
 
   return (
-    <div className="flex items-center gap-1.5 px-2.5 py-2 font-semibold text-[11px] uppercase tracking-wide border-b border-border bg-surface-sunken text-muted">
-      <Icon className="size-3.5 shrink-0" strokeWidth={2} />
+    <div className="flex h-9 items-center gap-1.5 px-3 text-[13px] font-semibold border-b border-border text-foreground">
+      <Icon className="size-3.5 shrink-0 text-muted" strokeWidth={2} />
       {editing ? (
         <input
           ref={inputRef}
-          className="nodrag flex-1 bg-surface border border-ring rounded-sm text-foreground text-[11px] font-semibold px-1 py-0 outline-none uppercase"
+          className="field nodrag flex-1 min-w-0 h-6 text-foreground text-[13px] font-semibold px-1.5"
           value={editValue}
           onChange={(e) => setEditValue(e.target.value)}
           onBlur={commit}

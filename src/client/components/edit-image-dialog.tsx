@@ -75,9 +75,10 @@ export function EditImageDialog({ open, onOpenChange, sourceUrl, onResult }: Pro
     const mctx = mc.getContext("2d");
     if (!dctx || !mctx) return;
 
-    const drawCircle = (ctx: CanvasRenderingContext2D, fill: string, comp: GlobalCompositeOperation) => {
+    const drawCircle = (ctx: CanvasRenderingContext2D, fill: string, comp: GlobalCompositeOperation, alpha = 1) => {
       ctx.save();
       ctx.globalCompositeOperation = comp;
+      ctx.globalAlpha = alpha;
       ctx.fillStyle = fill;
       ctx.beginPath();
       ctx.arc(x, y, brushSize, 0, Math.PI * 2);
@@ -95,8 +96,9 @@ export function EditImageDialog({ open, onOpenChange, sourceUrl, onResult }: Pro
       ctx.restore();
     };
 
-    // Visible: semi-transparent red overlay on top of the image.
-    drawCircle(dctx, "rgba(239, 68, 68, 0.45)", "source-over");
+    // Visible: a semi-transparent overlay in the danger hue on top of the image.
+    const paint = getComputedStyle(document.documentElement).getPropertyValue("--danger-solid").trim();
+    drawCircle(dctx, paint, "source-over", 0.45);
     // Mask: punch alpha=0 holes (these are the areas the model will fill).
     drawCircle(mctx, "rgba(0, 0, 0, 1)", "destination-out");
 
@@ -161,7 +163,7 @@ export function EditImageDialog({ open, onOpenChange, sourceUrl, onResult }: Pro
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3">
-          <div className="relative border border-border rounded-md overflow-hidden bg-surface-sunken">
+          <div className="relative rounded-md overflow-hidden bg-surface-sunken">
             <canvas
               ref={displayCanvasRef}
               className="block max-w-full max-h-[60vh] mx-auto cursor-crosshair touch-none"
@@ -172,22 +174,22 @@ export function EditImageDialog({ open, onOpenChange, sourceUrl, onResult }: Pro
             />
             <canvas ref={maskCanvasRef} className="hidden" />
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
-            <label className="flex items-center gap-1.5">
-              Brush:
+          <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
+            <label className="flex items-center gap-2">
+              Brush
               <input type="range" min={5} max={120} value={brushSize} onChange={(e) => setBrushSize(Number((e.target as HTMLInputElement).value))} />
-              <span className="text-muted">{brushSize}px</span>
+              <span className="tnum text-muted">{brushSize}px</span>
             </label>
-            <Button type="button" variant="outline" size="sm" onClick={clearMask}>Clear</Button>
+            <Button type="button" variant="secondary" size="sm" onClick={clearMask}>Clear</Button>
           </div>
           <textarea
-            className="w-full bg-surface-sunken border border-border rounded-sm text-foreground text-sm p-3 outline-none focus:border-ring"
+            className="field w-full text-foreground text-[0.9375rem] p-3 placeholder:text-faint"
             rows={2}
             placeholder="What should appear in the painted area? e.g. 'a sleeping orange cat'"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
           />
-          {error && <div className="text-[12px] p-2 rounded-sm bg-danger-tint text-danger break-words">{error}</div>}
+          {error && <div role="alert" className="text-[13px] px-3 py-2 rounded-sm bg-danger-tint text-danger break-words">{error}</div>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>

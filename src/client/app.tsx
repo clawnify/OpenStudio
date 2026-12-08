@@ -1,32 +1,19 @@
 import { useEffect } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
-import { BrowserRouter, Routes, Route, Navigate, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AppNav, reportLocation } from "@clawnify/app/client";
 import { WorkflowContext, useWorkflow } from "./context";
 import { useWorkflowState } from "./hooks/use-workflow";
 import { WorkflowEditor } from "./components/workflow-editor";
 import { WorkflowsList } from "./components/workflows-list";
 import { QuickGenerate } from "./components/quick-generate";
-
-function TopNav() {
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `px-5 py-2.5 border-b-2 text-[13px] font-medium cursor-pointer transition-all ${
-      isActive
-        ? "text-foreground border-foreground"
-        : "text-muted border-transparent hover:text-foreground"
-    }`;
-  return (
-    <nav className="flex bg-surface border-b border-border px-3 shrink-0">
-      <NavLink to="/generate" className={linkClass}>Generate</NavLink>
-      <NavLink to="/workflows" className={linkClass}>Workflows</NavLink>
-    </nav>
-  );
-}
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 /**
- * Inside the Clawnify dashboard the app's pages live in the dashboard sidebar,
- * and the open screen is kept in the host URL so a reload returns to it.
- * Anywhere else the same <AppNav> draws the studio's own top tabs.
+ * One <AppNav>: inside the Clawnify dashboard the app's pages live in the
+ * dashboard sidebar, and the open screen is kept in the host URL so a reload
+ * returns to it. Anywhere else the same list is the studio's own sidebar.
+ * Generate is the home screen, opened by the app's name.
  */
 function Nav() {
   const { workflows } = useWorkflow();
@@ -49,13 +36,15 @@ function Nav() {
             { id: "workflows", label: "Workflows", icon: "layers", href: "/workflows" },
           ],
         },
-        {
-          label: "Recent workflows",
-          items: workflows.slice(0, 8).map((w) => ({ id: w.id, label: w.name, icon: "zap", href: `/workflows/${w.id}` })),
-        },
+        // An empty group would leave a label with nothing under it.
+        ...(workflows.length > 0
+          ? [{
+              label: "Recent workflows",
+              items: workflows.slice(0, 8).map((w) => ({ id: w.id, label: w.name, icon: "zap", href: `/workflows/${w.id}` })),
+            }]
+          : []),
       ]}
       onNavigate={(item) => item.href && navigate(item.href)}
-      standalone={() => <TopNav />}
     />
   );
 }
@@ -63,32 +52,46 @@ function Nav() {
 export function App() {
   const state = useWorkflowState();
 
-  if (state.loading) {
-    return (
-      <div className="flex items-center justify-center h-full text-muted text-sm">
-        Loading...
-      </div>
-    );
-  }
+  if (state.loading) return <AppSkeleton />;
 
   return (
     <WorkflowContext.Provider value={state}>
       <ReactFlowProvider>
-        <BrowserRouter>
-          <div className="flex flex-col h-full w-full">
-            <Nav />
-            <div className="flex-1 min-h-0 flex flex-col">
-              <Routes>
-                <Route path="/" element={<Navigate to="/generate" replace />} />
-                <Route path="/generate" element={<QuickGenerate />} />
-                <Route path="/workflows" element={<WorkflowsList />} />
-                <Route path="/workflows/:id" element={<WorkflowEditor />} />
-                <Route path="*" element={<Navigate to="/generate" replace />} />
-              </Routes>
+        <TooltipProvider delayDuration={300}>
+          <BrowserRouter>
+            <div className="flex h-full w-full min-h-0 flex-col overflow-hidden md:flex-row">
+              <Nav />
+              {/* min-h-0: in a column (the phone strip, the dashboard) the pane
+                  would otherwise grow to its content and never scroll. */}
+              <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <Routes>
+                  <Route path="/" element={<Navigate to="/generate" replace />} />
+                  <Route path="/generate" element={<QuickGenerate />} />
+                  <Route path="/workflows" element={<WorkflowsList />} />
+                  <Route path="/workflows/:id" element={<WorkflowEditor />} />
+                  <Route path="*" element={<Navigate to="/generate" replace />} />
+                </Routes>
+              </main>
             </div>
-          </div>
-        </BrowserRouter>
+          </BrowserRouter>
+        </TooltipProvider>
       </ReactFlowProvider>
     </WorkflowContext.Provider>
+  );
+}
+
+/** Loading is the shape of the answer: the toolbar row and the image grid. */
+function AppSkeleton() {
+  return (
+    <div className="flex h-full w-full flex-col" aria-busy="true" aria-label="Loading">
+      <div className="flex h-10 shrink-0 items-center border-b border-border px-4">
+        <div className="h-3.5 w-24 animate-pulse rounded-xs bg-surface-sunken" />
+      </div>
+      <div className="grid flex-1 grid-cols-2 content-start gap-0.5 sm:grid-cols-4">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="aspect-square animate-pulse bg-surface-sunken" />
+        ))}
+      </div>
+    </div>
   );
 }

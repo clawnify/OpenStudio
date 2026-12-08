@@ -8,6 +8,8 @@ import { NodeHistoryDialog } from "./node-history-dialog";
 import { downloadImage } from "../download";
 import { formatCost, sumCost } from "../cost";
 import type { Generation } from "../types";
+import { Button } from "@/components/ui/button";
+import { Tip } from "@/components/ui/tooltip";
 
 interface Props {
   onLoaded?: () => void;
@@ -56,7 +58,7 @@ export function WorkflowOutputs({ onLoaded }: Props = {}) {
 
   if (!activeWorkflow) {
     return (
-      <div className="flex-1 flex items-center justify-center text-faint text-sm">
+      <div className="flex-1 flex items-center justify-center text-muted text-sm">
         Select a workflow to see its outputs.
       </div>
     );
@@ -64,8 +66,9 @@ export function WorkflowOutputs({ onLoaded }: Props = {}) {
 
   if (generations.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center text-faint text-sm">
-        No generations yet for this workflow. Run it to produce outputs.
+      <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
+        <p className="text-[0.9375rem] font-semibold text-foreground mb-1">No outputs yet</p>
+        <p className="text-sm text-muted">Execute this workflow to produce images. Every run is kept here.</p>
       </div>
     );
   }
@@ -81,18 +84,18 @@ export function WorkflowOutputs({ onLoaded }: Props = {}) {
   return (
     <div className="flex-1 overflow-y-auto bg-background p-4">
       {(totalCost || latestRunCost) && (
-        <div className="flex items-center gap-4 mb-3 text-[11px] text-faint">
+        <div className="tnum flex items-center gap-4 mb-3 text-[13px] text-muted">
           {latestRunCost && (
             <span>
               Last run
-              <span className="ml-1.5 text-muted font-medium">{latestRunCost}</span>
+              <span className="ml-1.5 text-foreground font-medium">{latestRunCost}</span>
               <span className="ml-1">({latestRun.length} {latestRun.length === 1 ? "image" : "images"})</span>
             </span>
           )}
           {totalCost && (
             <span>
               This workflow
-              <span className="ml-1.5 text-muted font-medium">{totalCost}</span>
+              <span className="ml-1.5 text-foreground font-medium">{totalCost}</span>
             </span>
           )}
         </div>
@@ -101,9 +104,7 @@ export function WorkflowOutputs({ onLoaded }: Props = {}) {
         {generations.map((gen) => (
           <div
             key={gen.id}
-            className={`relative bg-surface rounded-md border overflow-hidden transition-all group ${
-              gen.status === "error" ? "border-border" : "border-border hover:border-border-strong"
-            }`}
+            className="relative bg-surface rounded-md shadow-edge overflow-hidden group"
           >
             {gen.image_url ? (
               <div className="relative group">
@@ -119,110 +120,114 @@ export function WorkflowOutputs({ onLoaded }: Props = {}) {
                   />
                 </button>
                 <div className="absolute top-1.5 right-1.5 flex gap-1 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity">
-                  <button
-                    className="inline-flex items-center justify-center text-white bg-black/60 hover:bg-black/80 border-none rounded-sm p-1 pointer-coarse:size-8 cursor-pointer"
-                    onClick={(e) => { e.stopPropagation(); if (gen.image_url) downloadImage(gen.image_url, `${gen.node_id}-${gen.id}.png`); }}
-                    title="Download image"
-                  >
-                    <Download size={12} />
-                  </button>
+                  <Tip label="Download image">
+                    <button
+                      className="inline-flex size-6 items-center justify-center text-white bg-black/60 hover:bg-black/80 border-none rounded-sm pointer-coarse:size-8 cursor-pointer"
+                      onClick={(e) => { e.stopPropagation(); if (gen.image_url) downloadImage(gen.image_url, `${gen.node_id}-${gen.id}.png`); }}
+                      aria-label="Download image"
+                    >
+                      <Download className="size-3.5" />
+                    </button>
+                  </Tip>
                   {gen.run_id && (
                     <>
-                      <button
-                        className="inline-flex items-center justify-center text-white bg-black/60 hover:bg-black/80 border-none rounded-sm p-1 pointer-coarse:size-8 cursor-pointer"
-                        onClick={(e) => { e.stopPropagation(); loadIntoCanvas(gen.run_id!); }}
-                        title="Load the workflow state from this run into the canvas"
-                      >
-                        <RotateCcw size={12} />
-                      </button>
-                      <button
-                        className="inline-flex items-center justify-center text-white bg-black/60 hover:bg-black/80 border-none rounded-sm p-1 pointer-coarse:size-8 cursor-pointer"
-                        onClick={(e) => { e.stopPropagation(); setFeedbackTarget(gen); }}
-                        title="Iterate on this output by adding prompt feedback and re-running"
-                      >
-                        <MessageSquare size={12} />
-                      </button>
+                      <Tip label="Load the workflow state from this run into the canvas">
+                        <button
+                          className="inline-flex size-6 items-center justify-center text-white bg-black/60 hover:bg-black/80 border-none rounded-sm pointer-coarse:size-8 cursor-pointer"
+                          onClick={(e) => { e.stopPropagation(); loadIntoCanvas(gen.run_id!); }}
+                          aria-label="Load the workflow state from this run into the canvas"
+                        >
+                          <RotateCcw className="size-3.5" />
+                        </button>
+                      </Tip>
+                      <Tip label="Iterate on this output by adding prompt feedback and re-running">
+                        <button
+                          className="inline-flex size-6 items-center justify-center text-white bg-black/60 hover:bg-black/80 border-none rounded-sm pointer-coarse:size-8 cursor-pointer"
+                          onClick={(e) => { e.stopPropagation(); setFeedbackTarget(gen); }}
+                          aria-label="Iterate on this output by adding prompt feedback and re-running"
+                        >
+                          <MessageSquare className="size-3.5" />
+                        </button>
+                      </Tip>
                     </>
                   )}
-                  <button
-                    className={`inline-flex items-center justify-center text-white border-none rounded-sm p-1 pointer-coarse:size-8 cursor-pointer transition-colors ${
-                      compareIds.includes(gen.id) ? "bg-link hover:bg-link" : "bg-black/60 hover:bg-black/80"
-                    }`}
-                    onClick={(e) => { e.stopPropagation(); toggleCompare(gen.id); }}
-                    title={compareIds.includes(gen.id) ? "Remove from compare" : "Pick for side-by-side compare"}
-                  >
-                    <Columns2 size={12} />
-                  </button>
-                  {gen.node_id && (
+                  <Tip label={compareIds.includes(gen.id) ? "Remove from compare" : "Pick for side-by-side compare"}>
                     <button
-                      className="inline-flex items-center justify-center text-white bg-black/60 hover:bg-black/80 border-none rounded-sm p-1 pointer-coarse:size-8 cursor-pointer"
-                      onClick={(e) => { e.stopPropagation(); setHistoryTarget(gen); }}
-                      title="Version history of this node"
+                      className={`inline-flex size-6 items-center justify-center border-none rounded-sm pointer-coarse:size-8 cursor-pointer transition-colors ${
+                        compareIds.includes(gen.id) ? "bg-surface text-foreground" : "text-white bg-black/60 hover:bg-black/80"
+                      }`}
+                      onClick={(e) => { e.stopPropagation(); toggleCompare(gen.id); }}
+                      aria-label={compareIds.includes(gen.id) ? "Remove from compare" : "Pick for side-by-side compare"}
                     >
-                      <History size={12} />
+                      <Columns2 className="size-3.5" />
                     </button>
+                  </Tip>
+                  {gen.node_id && (
+                    <Tip label="Version history of this node">
+                      <button
+                        className="inline-flex size-6 items-center justify-center text-white bg-black/60 hover:bg-black/80 border-none rounded-sm pointer-coarse:size-8 cursor-pointer"
+                        onClick={(e) => { e.stopPropagation(); setHistoryTarget(gen); }}
+                        aria-label="Version history of this node"
+                      >
+                        <History className="size-3.5" />
+                      </button>
+                    </Tip>
                   )}
-                  <button
-                    className="inline-flex items-center justify-center text-white bg-danger hover:bg-danger-hover border-none rounded-sm p-1 pointer-coarse:size-8 cursor-pointer"
-                    onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(gen.id); }}
-                    title="Delete this output"
-                  >
-                    <Trash2 size={12} />
-                  </button>
+                  <Tip label="Delete this output">
+                    <button
+                      className="inline-flex size-6 items-center justify-center text-white bg-black/60 hover:bg-danger-solid border-none rounded-sm pointer-coarse:size-8 cursor-pointer"
+                      onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(gen.id); }}
+                      aria-label="Delete this output"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </Tip>
                 </div>
               </div>
             ) : (
-              <div className="relative aspect-square flex items-center justify-center text-danger text-xs px-3 text-center">
+              <div className="relative aspect-square flex items-center justify-center bg-surface-sunken text-danger text-[13px] px-3 text-center">
                 <div>
-                  <div className="font-semibold mb-1">Failed</div>
-                  {gen.error && <div className="text-[10px] text-faint">{gen.error.slice(0, 80)}</div>}
+                  <div className="font-medium mb-1">Failed</div>
+                  {gen.error && <div className="text-xs text-muted">{gen.error.slice(0, 80)}</div>}
                 </div>
-                <button
-                  className="absolute top-1.5 right-1.5 inline-flex items-center justify-center text-white bg-danger hover:bg-danger-hover border-none rounded-sm p-1 pointer-coarse:size-8 cursor-pointer opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity"
-                  onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(gen.id); }}
-                  title="Delete this entry"
-                >
-                  <Trash2 size={12} />
-                </button>
+                <Tip label="Delete this entry">
+                  <button
+                    className="absolute top-1.5 right-1.5 inline-flex size-6 items-center justify-center text-white bg-black/60 hover:bg-danger-solid border-none rounded-sm pointer-coarse:size-8 cursor-pointer opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 transition-opacity"
+                    onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(gen.id); }}
+                    aria-label="Delete this entry"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </Tip>
               </div>
             )}
-            <div className="p-2.5 border-t border-border">
+            <div className="p-3">
               {confirmDeleteId === gen.id && (
-                <div role="group" aria-label="Confirm delete" className="flex items-center justify-between gap-2 mb-2 text-[11px]">
+                <div role="group" aria-label="Confirm delete" className="flex flex-col gap-2 mb-2 text-[13px]">
                   <span className="text-danger">Delete this {gen.image_url ? "image" : "entry"}? This cannot be undone.</span>
-                  <span className="flex items-center gap-2 shrink-0">
-                    <button
-                      className="font-semibold text-danger bg-transparent border-none p-0 cursor-pointer hover:underline"
-                      onClick={() => { setConfirmDeleteId(null); deleteGeneration(gen.id); }}
-                    >
+                  <span className="flex items-center gap-1.5">
+                    <Button variant="destructive" size="xs" onClick={() => { setConfirmDeleteId(null); deleteGeneration(gen.id); }}>
                       Delete
-                    </button>
-                    <button
-                      className="text-muted bg-transparent border-none p-0 cursor-pointer hover:underline"
-                      onClick={() => setConfirmDeleteId(null)}
-                    >
+                    </Button>
+                    <Button variant="ghost" size="xs" onClick={() => setConfirmDeleteId(null)}>
                       Cancel
-                    </button>
+                    </Button>
                   </span>
                 </div>
               )}
-              <p className="text-[11px] text-muted line-clamp-2 leading-snug min-h-[28px]">{gen.prompt}</p>
+              <p className="text-[13px] text-foreground line-clamp-2 leading-snug min-h-[2.25rem]">{gen.prompt}</p>
               <div className="flex items-center justify-between mt-1.5 gap-2">
-                <span className="flex items-baseline gap-1.5 min-w-0 text-[10px] text-faint">
+                <span className="tnum flex items-baseline gap-1.5 min-w-0 text-xs text-muted">
                   <span className="truncate">{gen.model.split("/").pop()}</span>
                   {formatCost(gen.cost_usd, costUnit) && (
-                    <span className="shrink-0 text-faint/70">{formatCost(gen.cost_usd, costUnit)}</span>
+                    <span className="shrink-0">{formatCost(gen.cost_usd, costUnit)}</span>
                   )}
                 </span>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[10px] text-faint">{formatDate(gen.created_at)}</span>
-                  <button
-                    className="inline-flex items-center gap-1 text-[10px] text-muted hover:text-link border border-border rounded-sm px-1.5 py-0.5 cursor-pointer transition-colors bg-surface"
-                    onClick={() => copyPrompt(gen.id, gen.prompt)}
-                    title="Copy prompt"
-                  >
-                    {copiedId === gen.id ? <><Check size={10} /> Copied</> : <><Copy size={10} /> Copy</>}
-                  </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="tnum text-xs text-muted">{formatDate(gen.created_at)}</span>
+                  <Button variant="ghost" size="xs" onClick={() => copyPrompt(gen.id, gen.prompt)} aria-label="Copy prompt">
+                    {copiedId === gen.id ? <><Check /> Copied</> : <><Copy /> Copy</>}
+                  </Button>
                 </div>
               </div>
             </div>
@@ -232,22 +237,16 @@ export function WorkflowOutputs({ onLoaded }: Props = {}) {
 
       {comparePair.length === 2 && (
         <div
-          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-max z-[900] inline-flex items-center gap-2 text-xs text-white bg-black/80 rounded-full px-2 py-1.5 shadow-md"
+          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-max z-[900] inline-flex items-center gap-1.5 rounded-md bg-surface p-1.5 pl-3 text-[13px] shadow-float"
           onClick={(e) => e.stopPropagation()}
         >
-          <span className="pl-2 text-white/80">2 picked for compare</span>
-          <button
-            className="inline-flex items-center gap-1 text-white bg-white/20 hover:bg-white/30 border-none rounded-full px-2.5 py-1 cursor-pointer"
-            onClick={() => setCompareIds([])}
-          >
+          <span className="mr-1 text-muted">2 picked for compare</span>
+          <Button variant="ghost" onClick={() => setCompareIds([])}>
             Clear
-          </button>
-          <button
-            className="inline-flex items-center gap-1.5 text-black bg-white hover:bg-white/90 border-none rounded-full px-3 py-1 cursor-pointer"
-            onClick={() => setComparing(comparePair as [Generation, Generation])}
-          >
-            <GitCompare size={12} /> Compare
-          </button>
+          </Button>
+          <Button onClick={() => setComparing(comparePair as [Generation, Generation])}>
+            <GitCompare className="size-3.5" /> Compare
+          </Button>
         </div>
       )}
 

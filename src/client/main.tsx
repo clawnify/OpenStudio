@@ -3,13 +3,11 @@ import { App } from "./app";
 import "@fontsource-variable/inter/wght.css";
 import "./styles.css";
 
-// Mirror the system theme onto a `.dark` class so shadcn's dark: variants
-// fire in sync with the token-level flip in styles.css. Palette colors flip
-// via prefers-color-scheme regardless; this just aligns the primitives.
-const applyTheme = (dark: boolean) =>
-  document.documentElement.classList.toggle("dark", dark);
-const mql = window.matchMedia("(prefers-color-scheme: dark)");
-applyTheme(mql.matches);
-mql.addEventListener("change", (e) => applyTheme(e.matches));
+// Dual mode: an agent driving a browser passes ?agent or mode=agent, which
+// turns on the 40px targets and always-visible node actions in styles.css.
+const params = new URLSearchParams(window.location.search);
+if (params.has("agent") || params.get("mode") === "agent") {
+  document.documentElement.setAttribute("data-agent", "true");
+}
 
 createRoot(document.getElementById("app")!).render(<App />);
