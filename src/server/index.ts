@@ -3,7 +3,13 @@ import { query, get, run } from "./db.js";
 import { initUploads, putUpload, getUpload, deleteUpload, readUploadAsBase64DataUrl } from "./uploads.js";
 import { listOpenRouterImageModels, extractCostUsd, resolveCostUnit } from "./pricing.js";
 
-type Env = { Bindings: { DB: D1Database; UPLOADS: R2Bucket; OPENROUTER_API_KEY: string; FAL_API_KEY: string; OPENAI_API_KEY?: string; ANTHROPIC_API_KEY?: string; CLAWNIFY_TOKEN?: string } };
+type Env = { Bindings: { DB: D1Database; UPLOADS: R2Bucket; OPENROUTER_API_KEY: string; OPENROUTER_BASE_URL?: string; FAL_API_KEY: string; OPENAI_API_KEY?: string; ANTHROPIC_API_KEY?: string; CLAWNIFY_TOKEN?: string } };
+
+/** OpenRouter's address for this workspace. The platform sets OPENROUTER_BASE_URL
+ *  to the EU address when the workspace keeps its AI processing in the EU; the
+ *  fallback is for running outside Clawnify only. */
+const openRouterBase = (env: { OPENROUTER_BASE_URL?: string }) =>
+  (env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1").replace(/\/+$/, "");
 
 const app = createApp<Env>({
   title: "OpenStudio",
@@ -863,6 +869,7 @@ async function generateImageFal(
 /** Call OpenRouter's chat-completions image path and re-host results in R2. */
 async function generateImageOpenRouter(
   apiKey: string,
+  base: string,
   params: { model: string; prompt: string; aspect_ratio: string; image_size: string; input_images?: string[] },
   opts?: { onRateLimit?: () => void },
 ): Promise<{ images: Array<{ url: string }>; text?: string; costUsd?: number }> {
@@ -894,7 +901,7 @@ async function generateImageOpenRouter(
   } | null = null;
   for (let attempt = 0; attempt < MAX_CONTENT_ATTEMPTS; attempt++) {
     try {
-      const response = await fetchWithRetry("https://openrouter.ai/api/v1/chat/completions", {
+      const response = await fetchWithRetry(`${base}/chat/completions`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -1031,6 +1038,7 @@ async function routeImageGeneration(
   }
   return await generateImageOpenRouter(
     env.OPENROUTER_API_KEY,
+    openRouterBase(env),
     { model, prompt, aspect_ratio, image_size, input_images },
     opts,
   );
@@ -1136,7 +1144,7 @@ app.openapi(listModels, async (c) => {
   // Listed live so a withdrawn model disappears from the picker instead of
   // failing at generate time. See pricing.ts for why this is not a static list.
   const openRouterModels = hasOpenRouter
-    ? await listOpenRouterImageModels(c.env.OPENROUTER_API_KEY)
+    ? await listOpenRouterImageModels(c.env.OPENROUTER_API_KEY, c.env.OPENROUTER_BASE_URL)
     : [];
 
   // OpenAI-direct entries bypass OpenRouter (own key, own REST API), so they are
@@ -1278,6 +1286,7 @@ function looksLikeHtml(text: string): boolean {
 
 async function runAnalyze(
   apiKey: string,
+  base: string,
   prompt: string,
   model: string,
   inputImages: string[],
@@ -1312,7 +1321,7 @@ async function runAnalyze(
   let lastError: Error | null = null;
   for (let attempt = 0; attempt < MAX_CONTENT_ATTEMPTS; attempt++) {
     try {
-      const response = await fetchWithRetry("https://openrouter.ai/api/v1/chat/completions", {
+      const response = await fetchWithRetry(`${base}/chat/completions`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${apiKey}`,
@@ -1436,7 +1445,7 @@ async function routeAnalyze(
   if (!env.OPENROUTER_API_KEY) {
     throw new Error("OPENROUTER_API_KEY not set");
   }
-  return await runAnalyze(env.OPENROUTER_API_KEY, prompt, model, inputImages, outputFormat, opts?.onRateLimit);
+  return await runAnalyze(env.OPENROUTER_API_KEY, openRouterBase(env), prompt, model, inputImages, outputFormat, opts?.onRateLimit);
 }
 
 app.post("/api/analyze", async (c) => {
@@ -1746,7 +1755,7 @@ app.post("/api/suggest-name", async (c) => {
   if (!apiKey) return c.json({ name: "" }, 200);
 
   try {
-    const response = await fetchWithRetry("https://openrouter.ai/api/v1/chat/completions", {
+    const response = await fetchWithRetry(`${openRouterBase(c.env)}/chat/completions`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -1815,7 +1824,7 @@ app.post("/api/refine-prompt", async (c) => {
 
     // Fallback: OpenRouter text model.
     if (c.env.OPENROUTER_API_KEY) {
-      const response = await fetchWithRetry("https://openrouter.ai/api/v1/chat/completions", {
+      const response = await fetchWithRetry(`${openRouterBase(c.env)}/chat/completions`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${c.env.OPENROUTER_API_KEY}`,
