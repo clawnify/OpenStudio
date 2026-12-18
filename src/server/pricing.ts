@@ -74,12 +74,15 @@ let catalogue: Promise<ImageModel[]> | null = null;
  * back to FALLBACK_MODELS on any failure, and resets the cache so the next
  * isolate retries.
  */
-export function listOpenRouterImageModels(apiKey?: string): Promise<ImageModel[]> {
+export function listOpenRouterImageModels(apiKey?: string, baseUrl?: string): Promise<ImageModel[]> {
   if (catalogue) return catalogue;
+  // OPENROUTER_BASE_URL is the EU address when the workspace keeps its AI
+  // processing in the EU; that address lists only the models it can serve.
+  const base = (baseUrl ?? "https://openrouter.ai/api/v1").replace(/\/+$/, "");
   catalogue = (async () => {
     const res = apiKey
-      ? await fetch("https://openrouter.ai/api/v1/models/user", { headers: { Authorization: `Bearer ${apiKey}` } })
-      : await fetch("https://openrouter.ai/api/v1/models");
+      ? await fetch(`${base}/models/user`, { headers: { Authorization: `Bearer ${apiKey}` } })
+      : await fetch(`${base}/models`);
     if (!res.ok) throw new Error(`OpenRouter model list failed: ${res.status}`);
     const body = (await res.json()) as { data?: OpenRouterModel[] };
     const models = (body.data || [])
