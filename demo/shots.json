@@ -1,0 +1,14 @@
+{
+  "shots": [
+    {
+      "name": "workflow-canvas",
+      "caption": "Node workflow combining a prompt, a saved style preset and image generation.",
+      "path": "/workflows/5a1e0000-0000-4000-8000-000000000001"
+    },
+    {
+      "name": "subject-lock",
+      "caption": "Subject Lock workflow keeping the same product across generated campaign scenes.",
+      "path": "/workflows/5a1e0000-0000-4000-8000-000000000002"
+    }
+  ]
+}
