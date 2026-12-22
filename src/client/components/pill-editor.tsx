@@ -314,7 +314,7 @@ export function PillEditor({ value, onChange, referenceNodes, placeholder, class
   }, [showMenu, filtered, menuIndex, referenceNodes.length, insertReference]);
 
   return (
-    <div className="relative">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={editorRef}
         contentEditable

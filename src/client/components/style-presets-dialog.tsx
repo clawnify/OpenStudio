@@ -107,7 +107,7 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="flex max-h-[90dvh] flex-col sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{isSubject ? "Subjects" : "Style presets"}</DialogTitle>
           <DialogDescription>
@@ -117,9 +117,10 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-4 sm:max-h-[60vh]">
+        {/* Only this part scrolls, so the title and the buttons stay in view: whole on a phone, per column from sm up. */}
+        <div className="flex min-h-0 flex-col gap-4 max-sm:-mx-1 max-sm:overflow-y-auto max-sm:px-1 sm:grid sm:grid-cols-[220px_1fr] sm:grid-rows-[minmax(0,1fr)]">
           {/* Saved presets */}
-          <div className="flex flex-col gap-1 overflow-y-auto border-b pb-3 sm:border-b-0 sm:pb-0 sm:border-r border-border sm:pr-3">
+          <div className="flex shrink-0 flex-col gap-1 overflow-y-auto border-b pb-3 max-sm:max-h-44 sm:border-b-0 sm:pb-0 sm:border-r border-border sm:pr-3">
             <button
               className="flex h-8 shrink-0 items-center gap-1.5 text-[13px] font-medium text-muted hover:text-foreground border border-dashed border-border rounded-sm px-2 cursor-pointer transition-colors"
               onClick={() => { setDraft(emptyDraft(kind)); setHexInput(""); }}
@@ -159,7 +160,7 @@ export function StylePresetsDialog({ open, onOpenChange, kind = "style", onSaved
           </div>
 
           {/* Editor */}
-          <div className="flex flex-col gap-3 overflow-y-auto pr-1">
+          <div className="flex shrink-0 flex-col gap-3 sm:-m-1 sm:overflow-y-auto sm:p-1">
             <div className="flex flex-col gap-1">
               <label className={labelClass}>Name</label>
               <input
