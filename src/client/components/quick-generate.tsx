@@ -380,14 +380,14 @@ export function QuickGenerate() {
       )}
 
       {noProvider && (
-        <div role="status" className="shrink-0 mx-2 sm:mx-auto mb-2 sm:w-full max-w-3xl rounded-md bg-surface-sunken px-4 py-2.5 text-[13px] text-muted">
+        <div role="status" className="shrink-0 mx-2 sm:mx-auto mb-2 sm:w-[calc(100%-2rem)] max-w-3xl rounded-md bg-surface-sunken px-4 py-2.5 text-[13px] text-muted">
           No image model is connected. Add an OpenRouter, OpenAI or fal.ai API key to this app to generate images.
         </div>
       )}
 
       {/* The prompt bar: a floating composer. */}
       <div
-        className={`shrink-0 mx-2 mb-2 sm:mx-auto sm:mb-4 sm:w-full max-w-3xl rounded-lg shadow-float transition-colors ${
+        className={`shrink-0 mx-2 mb-2 sm:mx-auto sm:mb-4 sm:w-[calc(100%-2rem)] max-w-3xl rounded-lg shadow-float transition-colors ${
           barDragOver ? "bg-surface-sunken ring-2 ring-ring" : "bg-surface"
         }`}
         onDragOver={(e) => { e.preventDefault(); setBarDragOver(true); }}

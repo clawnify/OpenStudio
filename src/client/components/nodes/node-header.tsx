@@ -29,7 +29,7 @@ export function NodeHeader({ id, label, icon: Icon }: Props) {
   };
 
   return (
-    <div className="flex h-9 items-center gap-1.5 px-3 text-[13px] font-semibold border-b border-border text-foreground">
+    <div className="flex h-9 shrink-0 items-center gap-1.5 px-3 text-[13px] font-semibold border-b border-border text-foreground">
       <Icon className="size-3.5 shrink-0 text-muted" strokeWidth={2} />
       {editing ? (
         <input

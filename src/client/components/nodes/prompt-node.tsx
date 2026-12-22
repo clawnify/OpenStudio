@@ -27,6 +27,11 @@ export function PromptNode({ id, data, selected }: Props) {
     [nodes, id],
   );
 
+  // A resized card has a stored size: its text fills the card and scrolls.
+  // Until then it keeps a node's normal width and grows down with its text.
+  const node = nodes.find((n) => n.id === id);
+  const sized = node?.height != null;
+
   // Refs for auto-name so the debounced callback always reads fresh values.
   const dataRef = useRef(data);
   dataRef.current = data;
@@ -100,11 +105,11 @@ export function PromptNode({ id, data, selected }: Props) {
   }, [id, refining, updateNodeData, triggerAutoName]);
 
   return (
-    <div className="group flow-node relative flex flex-col" style={{ width: "100%", height: "100%", maxWidth: "none" }}>
+    <div className="group flow-node relative flex flex-col" style={{ width: node?.width != null ? "100%" : 280, height: "100%", maxWidth: "none" }}>
       <NodeResizer
         isVisible={selected}
         minWidth={220}
-        minHeight={120}
+        minHeight={140}
         maxWidth={600}
         maxHeight={600}
         lineClassName="!border-ring"
@@ -112,16 +117,17 @@ export function PromptNode({ id, data, selected }: Props) {
       />
       <NodeToolbar id={id} isInput={data.isInput} onToggleInput={(v) => updateNodeData(id, { isInput: v })} />
       <NodeHeader id={id} label={data.label} icon={Pencil} />
-      <div className="p-2.5 flex flex-col gap-1.5 relative">
-        <div className="relative">
+      <div className="p-2.5 flex flex-1 min-h-0 flex-col">
+        <div className="field flex flex-1 min-h-0 flex-col">
           <PillEditor
             value={data.text || ""}
             onChange={onChange}
             referenceNodes={referenceNodes}
             onBlur={flushAutoName}
-            style={{ minHeight: "64px", maxHeight: "240px", paddingBottom: "var(--node-text-pad)" }}
+            className="prompt-editor nodrag nowheel w-full flex-1 text-foreground text-[13px] leading-relaxed px-2 py-1.5 outline-none"
+            style={sized ? { minHeight: 0, maxHeight: "none" } : { minHeight: "44px", maxHeight: "200px" }}
           />
-          <div className="node-hover-action absolute bottom-1.5 right-1.5 flex items-center gap-1">
+          <div className="flex shrink-0 items-center justify-end gap-1 p-1.5">
             <Tip label="Refine this prompt with AI">
               <button
                 className="nodrag flex h-6 items-center gap-1 text-xs font-medium text-muted hover:text-foreground disabled:opacity-50 bg-surface rounded-sm shadow-raised px-1.5 cursor-pointer transition-colors"
